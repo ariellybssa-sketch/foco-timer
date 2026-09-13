@@ -1,0 +1,1282 @@
+<title>Agenda Estrelinha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+
+<style>
+/* ---------- tokens: claro (padrao) ---------- */
+:root{
+  --tinta:#1E1A2E;
+  --tinta-2:#575072;
+  --tinta-3:#8A82A8;
+  --papel:#F2F0F8;
+  --folha:#FFFFFF;
+  --folha-2:#FAF9FD;
+  --linha:#E0DCEF;
+  --linha-forte:#CBC4E4;
+  --uva:#6240F5;
+  --uva-suave:#ECE7FF;
+  --sobre-uva:#FFFFFF;
+  --ouro:#D98A00;
+  --ouro-viva:#F5A623;
+  --ouro-suave:#FFF3DC;
+  --coral:#E8455F;
+  --ceu:#1B8FC4;
+  --verde:#11875F;
+  --rosa:#C0399B;
+  --sombra:0 1px 2px rgba(30,26,46,.06), 0 8px 24px -12px rgba(30,26,46,.18);
+  --sombra-alta:0 2px 4px rgba(30,26,46,.08), 0 18px 44px -16px rgba(30,26,46,.28);
+  --raio:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --tinta:#EEE9FC;
+    --tinta-2:#ADA3CE;
+    --tinta-3:#7E74A3;
+    --papel:#14112A;
+    --folha:#1F1A3B;
+    --folha-2:#251F45;
+    --linha:#342C5B;
+    --linha-forte:#463C73;
+    --uva:#A692FF;
+    --uva-suave:#2C2358;
+    --sobre-uva:#17122E;
+    --ouro:#FFC24D;
+    --ouro-viva:#FFC24D;
+    --ouro-suave:#3B2D10;
+    --coral:#FF8097;
+    --ceu:#5CC8F5;
+    --verde:#45CFA0;
+    --rosa:#F07BCE;
+    --sombra:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.7);
+    --sombra-alta:0 2px 6px rgba(0,0,0,.4), 0 22px 50px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --tinta:#EEE9FC;
+  --tinta-2:#ADA3CE;
+  --tinta-3:#7E74A3;
+  --papel:#14112A;
+  --folha:#1F1A3B;
+  --folha-2:#251F45;
+  --linha:#342C5B;
+  --linha-forte:#463C73;
+  --uva:#A692FF;
+  --uva-suave:#2C2358;
+  --sobre-uva:#17122E;
+  --ouro:#FFC24D;
+  --ouro-viva:#FFC24D;
+  --ouro-suave:#3B2D10;
+  --coral:#FF8097;
+  --ceu:#5CC8F5;
+  --verde:#45CFA0;
+  --rosa:#F07BCE;
+  --sombra:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.7);
+  --sombra-alta:0 2px 6px rgba(0,0,0,.4), 0 22px 50px -18px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:"Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.015em}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--uva);outline-offset:2px;border-radius:6px}
+
+.env{max-width:1160px;margin:0 auto;padding-inline:20px}
+
+/* ---------- topo ---------- */
+.topo{
+  position:sticky;top:0;z-index:40;
+  background:color-mix(in srgb, var(--papel) 88%, transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--linha);
+}
+.topo-in{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:12px}
+.marca{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
+.selo{
+  width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:19px;
+  background:var(--ouro-suave);border:2px solid var(--ouro-viva);border-radius:11px;
+  transform:rotate(-6deg);
+}
+.marca h1{font-size:19px;line-height:1.15}
+.marca p{margin:1px 0 0;font-size:12.5px;color:var(--tinta-3)}
+
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.medidor{
+  display:flex;align-items:center;gap:9px;
+  background:var(--folha);border:1px solid var(--linha);border-radius:11px;
+  padding:6px 11px;box-shadow:var(--sombra);
+}
+.medidor .rotulo{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--tinta-3);font-weight:700;line-height:1}
+.medidor .valor{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nivel-bloco{min-width:158px}
+.nivel-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.nivel-nome{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:13.5px}
+.trilho{height:6px;background:var(--linha);border-radius:99px;overflow:hidden;margin-top:5px}
+.trilho i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--uva),var(--rosa));border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.icone-btn{
+  width:38px;height:38px;display:grid;place-items:center;
+  background:var(--folha);border:1px solid var(--linha);border-radius:11px;font-size:16px;
+  box-shadow:var(--sombra);
+}
+.icone-btn:hover{border-color:var(--linha-forte)}
+
+/* ---------- mesa ---------- */
+.mesa{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:26px;padding-block:26px 60px;align-items:start}
+@media (max-width:920px){ .mesa{grid-template-columns:1fr;gap:20px} }
+.coluna{display:flex;flex-direction:column;gap:18px;min-width:0}
+.gruda{position:sticky;top:82px}
+@media (max-width:920px){ .gruda{position:static} }
+
+.painel{background:var(--folha);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra)}
+.painel-cabeca{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.painel-cabeca h2{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)}
+.painel-cabeca .cont{
+  margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
+  color:var(--tinta-3);font-variant-numeric:tabular-nums;
+}
+
+/* ---------- cartao AGORA ---------- */
+.agora{
+  position:relative;overflow:hidden;
+  background:var(--folha);
+  border:2px solid var(--uva);
+  border-radius:18px;
+  box-shadow:var(--sombra-alta);
+  padding:20px 20px 18px;
+}
+.agora::before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,var(--uva),var(--rosa),var(--ouro-viva));
+}
+.agora-eyebrow{
+  display:flex;align-items:center;gap:8px;margin-top:4px;
+  font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--uva);
+}
+.pulso{width:8px;height:8px;border-radius:99px;background:var(--uva);animation:pulso 2.4s ease-in-out infinite}
+@keyframes pulso{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+
+.agora-de{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;color:var(--tinta-2);font-weight:500}
+.agora-de .pin{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;font-size:12px;background:var(--folha-2);border:1px solid var(--linha)}
+.agora-passo{
+  font-family:"Bricolage Grotesque",sans-serif;font-weight:700;
+  font-size:clamp(23px,3.4vw,31px);line-height:1.16;margin:8px 0 0;letter-spacing:-.02em;
+}
+.agora-linha{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+.agora-acoes{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+
+.bt{
+  border:1px solid transparent;border-radius:11px;padding:11px 16px;
+  font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .12s ease, filter .15s ease;
+}
+.bt:active{transform:translateY(1px) scale(.99)}
+.bt-uva{background:var(--uva);color:var(--sobre-uva);box-shadow:0 6px 16px -8px var(--uva)}
+.bt-uva:hover{filter:brightness(1.08)}
+.bt-ouro{background:var(--ouro-viva);color:#2A1A00;box-shadow:0 6px 16px -8px var(--ouro-viva)}
+.bt-ouro:hover{filter:brightness(1.06)}
+.bt-fantasma{background:transparent;border-color:var(--linha-forte);color:var(--tinta-2)}
+.bt-fantasma:hover{background:var(--folha-2);color:var(--tinta)}
+.bt-mini{padding:7px 11px;font-size:13px;border-radius:9px}
+
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;
+  background:var(--folha-2);border:1px solid var(--linha);color:var(--tinta-2);
+}
+.chip-tempo{background:var(--uva-suave);border-color:transparent;color:var(--uva)}
+.chip-ex{background:transparent;border-style:dashed;color:var(--tinta-3);font-weight:600}
+
+.vazio{color:var(--tinta-2);font-size:14.5px;line-height:1.55;margin:10px 0 0}
+.vazio strong{color:var(--tinta)}
+
+/* ---------- pique ---------- */
+.pique{padding:14px 16px 16px}
+.pique-opts{display:flex;gap:7px;margin-top:10px}
+.pique-opts button{
+  flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--linha);background:var(--folha-2);
+  font-size:12.5px;font-weight:600;color:var(--tinta-2);line-height:1.25;
+}
+.pique-opts button .emo{display:block;font-size:17px;margin-bottom:2px}
+.pique-opts button[aria-pressed="true"]{
+  background:var(--uva-suave);border-color:var(--uva);color:var(--uva);font-weight:700;
+}
+.pique-nota{margin:10px 0 0;font-size:12.5px;color:var(--tinta-3)}
+
+/* ---------- colheita ---------- */
+.colheita{padding-bottom:8px}
+.trilha-estrelas{display:flex;gap:5px;flex-wrap:wrap;padding:12px 16px 4px}
+.slot{
+  width:24px;height:24px;display:grid;place-items:center;font-size:14px;border-radius:8px;
+  background:var(--folha-2);border:1px dashed var(--linha-forte);color:var(--tinta-3);
+}
+.slot.cheio{background:var(--ouro-suave);border:1px solid var(--ouro-viva);color:var(--ouro)}
+.colheita ul{list-style:none;margin:8px 0 0;padding:0}
+.colheita li{
+  display:flex;align-items:flex-start;gap:10px;padding:9px 16px;
+  border-top:1px dashed var(--linha);font-size:14px;
+}
+.colheita li .hora{
+  font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--tinta-3);
+  font-variant-numeric:tabular-nums;padding-top:2px;flex:none;
+}
+.colheita li .txt{color:var(--tinta-2);text-decoration:line-through;text-decoration-color:var(--linha-forte)}
+.colheita li .est{margin-left:auto;color:var(--ouro-viva);flex:none}
+
+/* ---------- missoes ---------- */
+.nova{padding:14px 16px 16px}
+.nova-linha{display:flex;gap:8px;margin-top:10px}
+.campo{
+  flex:1;min-width:0;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--linha-forte);background:var(--folha-2);
+}
+.campo::placeholder{color:var(--tinta-3)}
+.emojis{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.emojis button{
+  width:32px;height:32px;border-radius:9px;border:1px solid var(--linha);background:var(--folha-2);font-size:16px;
+}
+.emojis button[aria-pressed="true"]{border-color:var(--uva);background:var(--uva-suave);transform:scale(1.06)}
+
+.missoes{display:flex;flex-direction:column;gap:14px}
+.missao{
+  background:var(--folha);border:1px solid var(--linha);border-radius:var(--raio);
+  box-shadow:var(--sombra);overflow:hidden;
+  border-left:5px solid var(--cor);
+}
+.missao.pronta{border-color:var(--ouro-viva);background:linear-gradient(180deg,var(--ouro-suave),var(--folha) 60%)}
+.m-cabeca{display:flex;align-items:center;gap:11px;padding:13px 14px}
+.m-emoji{
+  width:36px;height:36px;flex:none;display:grid;place-items:center;font-size:18px;border-radius:10px;
+  background:color-mix(in srgb, var(--cor) 14%, var(--folha));border:1px solid color-mix(in srgb, var(--cor) 32%, transparent);
+}
+.m-titulo{flex:1;min-width:0}
+.m-titulo h3{font-size:16.5px;font-weight:700;line-height:1.25;word-break:break-word}
+.m-meta{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:12px;color:var(--tinta-3);flex-wrap:wrap}
+.anel{
+  width:34px;height:34px;flex:none;border-radius:99px;display:grid;place-items:center;
+  background:conic-gradient(var(--cor) calc(var(--p) * 1%), var(--linha) 0);
+}
+.anel span{
+  width:26px;height:26px;border-radius:99px;background:var(--folha);display:grid;place-items:center;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:var(--tinta-2);
+}
+.m-ferramentas{display:flex;gap:3px;flex:none}
+.mini{
+  width:28px;height:28px;display:grid;place-items:center;border-radius:8px;
+  background:transparent;border:1px solid transparent;color:var(--tinta-3);font-size:13px;
+}
+.mini:hover{background:var(--folha-2);border-color:var(--linha);color:var(--tinta)}
+
+.passos{list-style:none;margin:0;padding:0 0 4px}
+.passo{
+  display:flex;align-items:center;gap:11px;padding:9px 14px 9px 13px;
+  border-top:1px dashed var(--linha);
+}
+.passo:hover{background:var(--folha-2)}
+.caixa{
+  width:25px;height:25px;flex:none;border-radius:99px;
+  border:2px solid color-mix(in srgb, var(--cor) 55%, var(--linha-forte));
+  background:transparent;display:grid;place-items:center;font-size:13px;color:transparent;
+  transition:background .18s ease, border-color .18s ease, transform .15s ease;
+}
+.caixa:hover{transform:scale(1.12);border-color:var(--cor)}
+.passo.feito .caixa{background:var(--ouro-viva);border-color:var(--ouro-viva);color:#2A1A00}
+.passo-txt{flex:1;min-width:0;font-size:14.5px;word-break:break-word;line-height:1.4}
+.passo.feito .passo-txt{color:var(--tinta-3);text-decoration:line-through;text-decoration-color:var(--linha-forte)}
+.passo .min{
+  font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--tinta-3);
+  background:var(--folha-2);border:1px solid var(--linha);border-radius:7px;padding:2px 6px;flex:none;
+}
+.passo.feito .min{display:none}
+.estrela-ganha{font-size:15px;flex:none;color:var(--ouro-viva)}
+.estrela-ganha[data-novo="1"]{animation:carimbo .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes carimbo{0%{transform:scale(2.4) rotate(-22deg);opacity:0}55%{transform:scale(.86) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.passo .apagar{opacity:0}
+.passo:hover .apagar,.passo:focus-within .apagar{opacity:1}
+
+.add-passo{display:flex;gap:7px;align-items:center;padding:9px 14px 12px;border-top:1px dashed var(--linha);flex-wrap:wrap}
+.add-passo .campo{padding:8px 11px;font-size:14px}
+.tamanhos{display:flex;gap:4px}
+.tamanhos button{
+  font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
+  padding:6px 8px;border-radius:8px;border:1px solid var(--linha);background:var(--folha-2);color:var(--tinta-3);
+}
+.tamanhos button[aria-pressed="true"]{background:var(--uva);border-color:var(--uva);color:var(--sobre-uva)}
+.quebra-aviso{
+  margin:0;padding:11px 14px;border-top:1px dashed var(--linha);
+  font-size:13.5px;color:var(--tinta-2);background:var(--folha-2);
+}
+
+.aviso-tres{
+  display:flex;gap:9px;align-items:flex-start;padding:11px 14px;border-radius:11px;
+  background:var(--ouro-suave);border:1px solid color-mix(in srgb,var(--ouro-viva) 40%,transparent);
+  font-size:13.5px;color:var(--tinta-2);
+}
+
+/* ---------- gaveta + captura ---------- */
+.gaveta{background:var(--folha);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra)}
+.gaveta>summary{
+  padding:13px 16px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;
+  font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta-2);
+}
+.gaveta>summary::-webkit-details-marker{display:none}
+.gaveta>summary::after{content:"▾";margin-left:auto;color:var(--tinta-3);transition:transform .2s ease}
+.gaveta[open]>summary::after{transform:rotate(180deg)}
+.gaveta-corpo{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.item-depois{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;
+  background:var(--folha-2);border:1px solid var(--linha);font-size:14px;
+}
+.item-depois .nome{flex:1;min-width:0;word-break:break-word}
+
+.captura{padding:14px 16px 16px}
+.captura ul{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.captura li{
+  display:flex;align-items:center;gap:9px;font-size:14px;padding:8px 11px;border-radius:10px;
+  background:var(--folha-2);border:1px dashed var(--linha-forte);
+}
+.captura li .nome{flex:1;min-width:0;word-break:break-word}
+
+/* ---------- modo foco ---------- */
+.foco{
+  position:fixed;inset:0;z-index:90;display:grid;place-items:center;
+  background:var(--papel);padding:24px;
+}
+.foco-in{width:min(520px,100%);text-align:center}
+.foco-de{font-size:13px;color:var(--tinta-3);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.foco-passo{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.18;margin:12px 0 26px;letter-spacing:-.02em}
+.relogio{position:relative;width:210px;height:210px;margin:0 auto}
+.relogio svg{width:100%;height:100%;transform:rotate(-90deg)}
+.relogio .fundo{fill:none;stroke:var(--linha);stroke-width:10}
+.relogio .arco{fill:none;stroke:var(--uva);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.relogio .num{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-family:"JetBrains Mono",monospace;font-weight:700;font-size:42px;font-variant-numeric:tabular-nums;
+}
+.foco-acoes{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.foco-msg{margin:16px 0 0;font-size:14px;color:var(--tinta-2);min-height:21px}
+
+/* ---------- festa ---------- */
+#confete{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+.cf{position:absolute;width:9px;height:9px;border-radius:2px}
+.troféu{
+  position:fixed;left:50%;top:38%;z-index:96;transform:translate(-50%,-50%);
+  pointer-events:none;text-align:center;
+}
+.troféu .ico{font-size:66px;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.3))}
+.troféu .txt{
+  font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px;margin-top:6px;
+  background:var(--folha);border:2px solid var(--ouro-viva);border-radius:12px;padding:7px 15px;display:inline-block;
+  box-shadow:var(--sombra-alta);
+}
+
+.rodape{padding:0 0 40px;color:var(--tinta-3);font-size:12.5px;text-align:center}
+.rodape button{background:none;border:none;color:var(--tinta-3);text-decoration:underline;padding:0;font-size:12.5px}
+
+@media (max-width:520px){
+  .hud{width:100%}
+  .nivel-bloco{flex:1;min-width:0}
+  .medidor{padding:6px 9px}
+  .m-cabeca{flex-wrap:wrap}
+  .m-titulo{flex:1 1 150px}
+  .anel{display:none}
+  .m-ferramentas{margin-left:auto}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+
+<header class="topo">
+  <div class="env topo-in">
+    <div class="marca">
+      <span class="selo" aria-hidden="true">⭐</span>
+      <div>
+        <h1>Agenda Estrelinha</h1>
+        <p id="saudacao">Um passo de cada vez</p>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="medidor nivel-bloco">
+        <div style="flex:1;min-width:0">
+          <div class="nivel-topo">
+            <span class="nivel-nome" id="nivel-nome">Semente</span>
+            <span class="valor" id="nivel-xp" style="font-size:11px;color:var(--tinta-3)">0/150</span>
+          </div>
+          <div class="trilho"><i id="xp-fill"></i></div>
+        </div>
+      </div>
+      <div class="medidor">
+        <span aria-hidden="true">⭐</span>
+        <div>
+          <div class="rotulo">Hoje</div>
+          <div class="valor" id="hud-estrelas">0</div>
+        </div>
+      </div>
+      <div class="medidor">
+        <span aria-hidden="true">🔥</span>
+        <div>
+          <div class="rotulo">Série</div>
+          <div class="valor" id="hud-serie">0</div>
+        </div>
+      </div>
+      <button class="icone-btn" id="btn-som" aria-pressed="true" title="Ligar/desligar som">🔊</button>
+    </div>
+  </div>
+</header>
+
+<main class="env mesa">
+  <div class="coluna">
+    <div class="gruda" style="display:flex;flex-direction:column;gap:18px">
+      <article class="agora" id="agora" aria-live="polite"></article>
+
+      <article class="painel pique">
+        <div class="painel-cabeca" style="padding:0"><h2>Meu pique agora</h2></div>
+        <div class="pique-opts" id="pique-opts">
+          <button data-pique="baixo" aria-pressed="false"><span class="emo" aria-hidden="true">🫠</span>Pouco</button>
+          <button data-pique="medio" aria-pressed="false"><span class="emo" aria-hidden="true">🙂</span>Mais ou menos</button>
+          <button data-pique="alto" aria-pressed="true"><span class="emo" aria-hidden="true">⚡</span>Bastante</button>
+        </div>
+        <p class="pique-nota" id="pique-nota"></p>
+      </article>
+    </div>
+
+    <article class="painel colheita">
+      <div class="painel-cabeca">
+        <h2>Colheita de hoje</h2>
+        <span class="cont" id="colheita-cont">0 ⭐</span>
+      </div>
+      <div class="trilha-estrelas" id="trilha" aria-hidden="true"></div>
+      <div id="colheita-lista"></div>
+    </article>
+  </div>
+
+  <div class="coluna">
+    <article class="painel nova">
+      <div class="painel-cabeca" style="padding:0"><h2>Nova missão</h2></div>
+      <div class="nova-linha">
+        <input class="campo" id="nova-titulo" placeholder="O que precisa sair do papel?" maxlength="90">
+        <button class="bt bt-uva" id="nova-add">Criar</button>
+      </div>
+      <div class="emojis" id="nova-emojis" role="group" aria-label="Ícone da missão"></div>
+    </article>
+
+    <div id="aviso-tres"></div>
+    <div class="missoes" id="missoes"></div>
+
+    <details class="gaveta" id="gaveta">
+      <summary>Depois <span class="cont" id="gaveta-cont" style="margin-left:auto"></span></summary>
+      <div class="gaveta-corpo" id="gaveta-corpo"></div>
+    </details>
+
+    <article class="painel captura">
+      <div class="painel-cabeca" style="padding:0"><h2>Captura rápida</h2></div>
+      <p class="pique-nota" style="margin-top:6px">Pensamento invasivo no meio do foco? Joga aqui e volta pro passo.</p>
+      <div class="nova-linha">
+        <input class="campo" id="captura-txt" placeholder="Lembrei de uma coisa…" maxlength="140">
+        <button class="bt bt-fantasma" id="captura-add">Guardar</button>
+      </div>
+      <ul id="captura-lista"></ul>
+    </article>
+  </div>
+</main>
+
+<p class="rodape env">
+  Salva sozinho neste aparelho e na sua conta.
+  <button id="limpar-tudo">Apagar tudo e recomeçar</button>
+</p>
+
+<div class="foco" id="foco" hidden>
+  <div class="foco-in">
+    <p class="foco-de" id="foco-de"></p>
+    <p class="foco-passo" id="foco-passo"></p>
+    <div class="relogio">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="fundo" cx="60" cy="60" r="52"></circle>
+        <circle class="arco" id="foco-arco" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="num" id="foco-num">05:00</div>
+    </div>
+    <p class="foco-msg" id="foco-msg">Só esse passo. Nada mais.</p>
+    <div class="foco-acoes">
+      <button class="bt bt-ouro" id="foco-feito">⭐ Feito!</button>
+      <button class="bt bt-fantasma" id="foco-pausa">Pausar</button>
+      <button class="bt bt-fantasma" id="foco-mais">+5 min</button>
+      <button class="bt bt-fantasma" id="foco-sair">Sair</button>
+    </div>
+  </div>
+</div>
+
+<div id="confete" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ====================== estado ====================== */
+  var CHAVE = "agenda-estrelinha-v1";
+  var EU = Math.random().toString(36).slice(2, 10);
+  var CORES = ["var(--uva)","var(--ceu)","var(--coral)","var(--verde)","var(--rosa)","var(--ouro)"];
+  var EMOJIS = ["🎯","📚","💼","🏠","💪","💌","💡","🧾","🎨","🧹","📞","🌱"];
+  var TAMANHOS = [2,5,15,25];
+  var ROTULO_TAM = {2:"migalha",5:"rapidinho",15:"bloco",25:"pomodoro"};
+  var TETO_PIQUE = {baixo:5, medio:15, alto:25};
+  var NIVEIS = ["Semente","Brotinho","Pegando o jeito","Em ritmo","Foco afiado","Turbina ligada","Imparável","Lenda do foco"];
+  var XP_POR_NIVEL = 150;
+
+  var S = {
+    missoes: [],
+    inbox: [],
+    xp: 0,
+    dias: {},
+    serie: 0,
+    ultimoDia: "",
+    pique: "alto",
+    som: true,
+    semeado: false,
+    rev: 0
+  };
+
+  var idxAgora = 0;       // qual candidato o painel Agora está mostrando
+  var novoEmoji = "🎯";
+  var novoIdx = 0;
+  var estrelaNova = null; // id do passo recém-concluído (para a animação)
+  var tamAtivo = {};      // tamanho escolhido por missão no formulário de passo
+
+  /* ====================== utilidades ====================== */
+  function id(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function hojeISO(d){
+    d = d || new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function ontemISO(){ var d = new Date(); d.setDate(d.getDate()-1); return hojeISO(d); }
+  function hhmm(ts){
+    var d = new Date(ts);
+    return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function acharMissao(mid){
+    for (var i=0;i<S.missoes.length;i++) if (S.missoes[i].id === mid) return S.missoes[i];
+    return null;
+  }
+  function acharPasso(m, pid){
+    for (var i=0;i<m.passos.length;i++) if (m.passos[i].id === pid) return m.passos[i];
+    return null;
+  }
+  function feitos(m){ var n=0; for (var i=0;i<m.passos.length;i++) if (m.passos[i].feito) n++; return n; }
+  function nivelDe(xp){ return Math.min(NIVEIS.length, 1 + Math.floor(xp / XP_POR_NIVEL)); }
+
+  /* ====================== persistência ====================== */
+  var bd = null, ref = null, pushTimer = null;
+
+  function gravarLocal(){
+    try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch(e){}
+  }
+  function lerLocal(){
+    try {
+      var bruto = localStorage.getItem(CHAVE);
+      if (!bruto) return null;
+      return JSON.parse(bruto);
+    } catch(e){ return null; }
+  }
+  function adotar(dados){
+    if (!dados || typeof dados !== "object") return;
+    S.missoes = Array.isArray(dados.missoes) ? dados.missoes : [];
+    S.inbox   = Array.isArray(dados.inbox) ? dados.inbox : [];
+    S.xp      = Number(dados.xp) || 0;
+    S.dias    = dados.dias && typeof dados.dias === "object" ? dados.dias : {};
+    S.serie   = Number(dados.serie) || 0;
+    S.ultimoDia = dados.ultimoDia || "";
+    S.pique   = TETO_PIQUE[dados.pique] ? dados.pique : "alto";
+    S.som     = dados.som !== false;
+    S.semeado = !!dados.semeado;
+    S.rev     = Number(dados.rev) || 0;
+  }
+  function salvar(){
+    S.rev++;
+    podarDias();
+    gravarLocal();
+    if (ref){
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(empurrar, 400);
+    }
+  }
+  function empurrar(){
+    if (!ref) return;
+    ref.set({ cliente: EU, rev: S.rev, estado: JSON.parse(JSON.stringify({
+      missoes:S.missoes, inbox:S.inbox, xp:S.xp, dias:S.dias, serie:S.serie,
+      ultimoDia:S.ultimoDia, pique:S.pique, som:S.som, semeado:S.semeado, rev:S.rev
+    })) }).catch(function(e){
+      if (e && e.code === "quota_exceeded") aviso("A memória da agenda encheu. Apague missões antigas para guardar novas.");
+    });
+  }
+  function podarDias(){
+    var chaves = Object.keys(S.dias).sort();
+    while (chaves.length > 120){ delete S.dias[chaves.shift()]; }
+    // missões concluídas há mais de 7 dias saem da tela (a contagem do dia continua guardada)
+    var limite = Date.now() - 7*24*3600*1000;
+    S.missoes = S.missoes.filter(function(m){
+      return !(m.status === "feita" && m.feitaEm && m.feitaEm < limite);
+    });
+  }
+
+  function ligarNuvem(){
+    if (!window.claude || !window.claude.use) return;
+    window.claude.use("db").then(function(d){
+      if (!d) return;
+      bd = d;
+      ref = bd.doc("agenda/estado");
+      ref.onSnapshot(function(snap){
+        if (!snap.exists){ empurrar(); return; }
+        var corpo = snap.data() || {};
+        var remoto = corpo.estado;
+        var revR = Number(corpo.rev) || 0;
+        if (!remoto) return;
+        // adota quando o remoto está à frente, ou quando está empatado mas veio de outro aparelho
+        if (revR > S.rev || (revR === S.rev && corpo.cliente !== EU)){
+          adotar(remoto);
+          gravarLocal();
+          pintarTudo();
+        }
+      }, function(err){
+        if (err && err.code !== "revoked") console.warn("sync:", err.code);
+      });
+    }).catch(function(){});
+  }
+
+  /* ====================== exemplos ====================== */
+  function semear(){
+    var agora = Date.now();
+    S.missoes = [
+      { id:id(), titulo:"Entregar o relatório do mês", emoji:"🧾", cor:0, status:"hoje", exemplo:true, criadaEm:agora, passos:[
+        { id:id(), texto:"Abrir o arquivo e olhar por 2 minutos", min:2, feito:false },
+        { id:id(), texto:"Copiar os números da planilha", min:15, feito:false },
+        { id:id(), texto:"Escrever só a conclusão", min:25, feito:false },
+        { id:id(), texto:"Anexar no e-mail e mandar", min:5, feito:false }
+      ]},
+      { id:id(), titulo:"Deixar a cozinha respirável", emoji:"🧹", cor:3, status:"hoje", exemplo:true, criadaEm:agora, passos:[
+        { id:id(), texto:"Colocar uma música antes de começar", min:2, feito:false },
+        { id:id(), texto:"Só a pia — nada além dela", min:15, feito:false },
+        { id:id(), texto:"Passar o pano na bancada", min:5, feito:false }
+      ]}
+    ];
+    S.semeado = true;
+  }
+
+  /* ====================== recompensa ====================== */
+  var ctxAudio = null;
+  function som(tipo){
+    if (!S.som) return;
+    try {
+      if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxAudio.state === "suspended") ctxAudio.resume();
+      var notas = tipo === "missao" ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 987.77];
+      notas.forEach(function(f, i){
+        var osc = ctxAudio.createOscillator();
+        var g = ctxAudio.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = f;
+        var t0 = ctxAudio.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
+        osc.connect(g); g.connect(ctxAudio.destination);
+        osc.start(t0); osc.stop(t0 + 0.36);
+      });
+    } catch(e){}
+  }
+
+  var semMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function confete(x, y, qtd){
+    if (semMovimento) return;
+    var camada = document.getElementById("confete");
+    var cores = ["#F5A623","#6240F5","#E8455F","#1B8FC4","#11875F","#C0399B"];
+    for (var i = 0; i < (qtd || 18); i++){
+      var p = document.createElement("i");
+      p.className = "cf";
+      p.style.background = cores[i % cores.length];
+      p.style.left = x + "px";
+      p.style.top = y + "px";
+      if (i % 3 === 0) p.style.borderRadius = "99px";
+      camada.appendChild(p);
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 60 + Math.random() * 150;
+      var anim = p.animate([
+        { transform:"translate(-50%,-50%) scale(1) rotate(0deg)", opacity:1 },
+        { transform:"translate(" + (Math.cos(ang)*dist - 50) + "%," + (Math.sin(ang)*dist + 140) + "%) scale(.4) rotate(" + (Math.random()*720-360) + "deg)", opacity:0 }
+      ], { duration: 900 + Math.random()*500, easing:"cubic-bezier(.2,.7,.4,1)" });
+      anim.onfinish = (function(el){ return function(){ el.remove(); }; })(p);
+    }
+  }
+
+  function festaMissao(titulo){
+    som("missao");
+    confete(window.innerWidth/2, window.innerHeight*0.36, 60);
+    if (semMovimento) return;
+    var caixa = document.createElement("div");
+    caixa.className = "troféu";
+    caixa.innerHTML = '<span class="ico">🏆</span><span class="txt">Missão completa!<br>' + esc(titulo) + "</span>";
+    document.body.appendChild(caixa);
+    caixa.animate([
+      { transform:"translate(-50%,-50%) scale(.3)", opacity:0 },
+      { transform:"translate(-50%,-50%) scale(1.08)", opacity:1, offset:.25 },
+      { transform:"translate(-50%,-50%) scale(1)", opacity:1, offset:.75 },
+      { transform:"translate(-50%,-90%) scale(.95)", opacity:0 }
+    ], { duration:2200, easing:"ease-out" }).onfinish = function(){ caixa.remove(); };
+  }
+
+  function aviso(txt){
+    var el = document.getElementById("foco-msg");
+    if (el) el.textContent = txt;
+    console.warn(txt);
+  }
+
+  /* ====================== ações ====================== */
+  function registrarDia(delta){
+    var h = hojeISO();
+    S.dias[h] = Math.max(0, (S.dias[h] || 0) + delta);
+    if (delta > 0){
+      if (S.ultimoDia !== h){
+        S.serie = (S.ultimoDia === ontemISO()) ? S.serie + 1 : 1;
+        S.ultimoDia = h;
+      }
+      if (S.serie < 1) S.serie = 1;
+    }
+  }
+
+  function marcarPasso(mid, pid, ev){
+    var m = acharMissao(mid); if (!m) return;
+    var p = acharPasso(m, pid); if (!p) return;
+
+    if (p.feito){
+      // desmarcar (errou o clique, ou quer refazer)
+      var eraHoje = p.feitoEm && hojeISO(new Date(p.feitoEm)) === hojeISO();
+      p.feito = false; delete p.feitoEm;
+      S.xp = Math.max(0, S.xp - 10);
+      if (eraHoje) registrarDia(-1);
+      if (m.status === "feita"){ m.status = "hoje"; delete m.feitaEm; }
+      salvar(); pintarTudo();
+      return;
+    }
+
+    p.feito = true;
+    p.feitoEm = Date.now();
+    S.xp += 10;
+    registrarDia(1);
+    estrelaNova = pid;
+
+    var nivelAntes = nivelDe(S.xp - 10);
+    var completou = feitos(m) === m.passos.length && m.passos.length > 0;
+
+    if (ev && ev.clientX){ confete(ev.clientX, ev.clientY, 16); }
+    else { confete(window.innerWidth/2, window.innerHeight/2, 16); }
+
+    if (completou){
+      m.status = "feita";
+      m.feitaEm = Date.now();
+      S.xp += 40;
+      setTimeout(function(){ festaMissao(m.titulo); }, 260);
+    } else {
+      som("passo");
+    }
+
+    if (nivelDe(S.xp) > nivelAntes){
+      setTimeout(function(){
+        confete(window.innerWidth/2, 90, 40);
+        som("missao");
+      }, completou ? 900 : 320);
+    }
+
+    idxAgora = 0;
+    salvar();
+    pintarTudo();
+    setTimeout(function(){ estrelaNova = null; }, 800);
+  }
+
+  function novaMissao(){
+    var campo = document.getElementById("nova-titulo");
+    var t = campo.value.trim();
+    if (!t) { campo.focus(); return; }
+    var quantasHoje = S.missoes.filter(function(m){ return m.status === "hoje"; }).length;
+    S.missoes.unshift({
+      id:id(), titulo:t, emoji:novoEmoji, cor:novoIdx % CORES.length,
+      status: quantasHoje >= 3 ? "depois" : "hoje",
+      criadaEm:Date.now(), passos:[]
+    });
+    novoIdx++;
+    campo.value = "";
+    salvar(); pintarTudo();
+    var primeiro = document.querySelector('.missao input[data-novo-passo]');
+    if (primeiro) primeiro.focus();
+  }
+
+  function addPasso(mid){
+    var m = acharMissao(mid); if (!m) return;
+    var campo = document.querySelector('input[data-novo-passo="' + mid + '"]');
+    if (!campo) return;
+    var t = campo.value.trim();
+    if (!t) { campo.focus(); return; }
+    m.passos.push({ id:id(), texto:t, min: tamAtivo[mid] || 5, feito:false });
+    if (m.status === "feita"){ m.status = "hoje"; delete m.feitaEm; }
+    campo.value = "";
+    salvar(); pintarTudo();
+    var dnv = document.querySelector('input[data-novo-passo="' + mid + '"]');
+    if (dnv) dnv.focus();
+  }
+
+  /* ====================== painel AGORA ====================== */
+  function candidatos(respeitarPique){
+    var teto = TETO_PIQUE[S.pique];
+    var fora = [];
+    S.missoes.forEach(function(m){
+      if (m.status !== "hoje") return;
+      m.passos.forEach(function(p){
+        if (p.feito) return;
+        if (respeitarPique && p.min > teto) return;
+        fora.push({ m:m, p:p });
+      });
+    });
+    return fora;
+  }
+
+  function pintarAgora(){
+    var el = document.getElementById("agora");
+    var lista = candidatos(true);
+    var apertado = false;
+    if (!lista.length){
+      lista = candidatos(false);
+      apertado = lista.length > 0;
+    }
+
+    if (!lista.length){
+      var temMissao = S.missoes.some(function(m){ return m.status === "hoje"; });
+      var fezHoje = (S.dias[hojeISO()] || 0) > 0;
+      el.innerHTML =
+        '<div class="agora-eyebrow"><span class="pulso"></span>Agora</div>' +
+        '<p class="agora-passo" style="font-size:23px">' +
+          (fezHoje ? "Tudo o que estava pra hoje, você fez." : (temMissao ? "Suas missões de hoje ainda não têm passos." : "Nenhuma missão pra hoje ainda.")) +
+        "</p>" +
+        '<p class="vazio">' +
+          (temMissao
+            ? "Quebre uma missão em passos pequenos ali do lado. <strong>Se um passo dá preguiça só de ler, ele ainda está grande demais.</strong>"
+            : "Crie uma missão ali do lado. O primeiro passo dela pode ser ridiculamente pequeno — tipo <strong>abrir o arquivo</strong>.") +
+        "</p>";
+      return;
+    }
+
+    if (idxAgora >= lista.length) idxAgora = 0;
+    var alvo = lista[idxAgora];
+    var m = alvo.m, p = alvo.p;
+
+    el.innerHTML =
+      '<div class="agora-eyebrow"><span class="pulso"></span>Comece por aqui</div>' +
+      '<div class="agora-de"><span class="pin">' + esc(m.emoji) + "</span>" + esc(m.titulo) + "</div>" +
+      '<p class="agora-passo">' + esc(p.texto) + "</p>" +
+      '<div class="agora-linha">' +
+        '<span class="chip chip-tempo">⏱ ' + p.min + " min · " + ROTULO_TAM[p.min] + "</span>" +
+        (apertado ? '<span class="chip">só sobraram passos maiores</span>' : "") +
+        '<span class="chip">' + lista.length + (lista.length === 1 ? " passo disponível" : " passos disponíveis") + "</span>" +
+      "</div>" +
+      '<div class="agora-acoes">' +
+        '<button class="bt bt-uva" data-focar="' + m.id + "|" + p.id + '">▶ Bora, ' + p.min + " min</button>" +
+        '<button class="bt bt-ouro" data-marcar="' + m.id + "|" + p.id + '">⭐ Já fiz</button>' +
+        (lista.length > 1 ? '<button class="bt bt-fantasma" id="trocar-passo">↻ Outro passo</button>' : "") +
+      "</div>";
+  }
+
+  /* ====================== pintura geral ====================== */
+  function pintarHud(){
+    var nivel = nivelDe(S.xp);
+    var dentro = S.xp % XP_POR_NIVEL;
+    document.getElementById("nivel-nome").textContent = NIVEIS[nivel-1];
+    document.getElementById("nivel-xp").textContent = dentro + "/" + XP_POR_NIVEL;
+    document.getElementById("xp-fill").style.width = Math.round(dentro / XP_POR_NIVEL * 100) + "%";
+    document.getElementById("hud-estrelas").textContent = S.dias[hojeISO()] || 0;
+    document.getElementById("hud-serie").textContent = (S.ultimoDia === hojeISO() || S.ultimoDia === ontemISO()) ? S.serie : 0;
+    var b = document.getElementById("btn-som");
+    b.textContent = S.som ? "🔊" : "🔇";
+    b.setAttribute("aria-pressed", S.som ? "true" : "false");
+
+    var h = new Date().getHours();
+    document.getElementById("saudacao").textContent =
+      h < 6  ? "Madrugada. Vai com calma." :
+      h < 12 ? "Bom dia. Um passo de cada vez." :
+      h < 18 ? "Boa tarde. Um passo de cada vez." :
+               "Boa noite. Um passo já conta.";
+  }
+
+  function pintarPique(){
+    var btns = document.querySelectorAll("#pique-opts button");
+    for (var i=0;i<btns.length;i++){
+      btns[i].setAttribute("aria-pressed", btns[i].dataset.pique === S.pique ? "true" : "false");
+    }
+    document.getElementById("pique-nota").textContent =
+      S.pique === "baixo" ? "Mostrando só passos de até 5 min. Dia ruim também rende." :
+      S.pique === "medio" ? "Mostrando passos de até 15 min." :
+                            "Mostrando todos os passos, até os de 25 min.";
+  }
+
+  function pintarColheita(){
+    var hoje = hojeISO();
+    var itens = [];
+    S.missoes.forEach(function(m){
+      m.passos.forEach(function(p){
+        if (p.feito && p.feitoEm && hojeISO(new Date(p.feitoEm)) === hoje){
+          itens.push({ emoji:m.emoji, texto:p.texto, ts:p.feitoEm });
+        }
+      });
+    });
+    itens.sort(function(a,b){ return b.ts - a.ts; });
+
+    var total = S.dias[hoje] || 0;
+    document.getElementById("colheita-cont").textContent = total + " ⭐";
+
+    var trilha = document.getElementById("trilha");
+    var slots = Math.max(8, Math.ceil((total + 1) / 8) * 8);
+    var htm = "";
+    for (var i=0;i<slots;i++){
+      htm += '<span class="slot' + (i < total ? " cheio" : "") + '">' + (i < total ? "⭐" : "") + "</span>";
+    }
+    trilha.innerHTML = htm;
+
+    var lista = document.getElementById("colheita-lista");
+    if (!itens.length){
+      lista.innerHTML = '<p class="vazio" style="padding:4px 16px 14px">Nada colhido ainda hoje. ' +
+        "<strong>O primeiro passo pode ser ridiculamente pequeno</strong> — e ainda assim vale estrela.</p>";
+      return;
+    }
+    lista.innerHTML = "<ul>" + itens.map(function(it){
+      return '<li><span class="hora">' + hhmm(it.ts) + "</span>" +
+             '<span class="txt">' + esc(it.emoji) + " " + esc(it.texto) + "</span>" +
+             '<span class="est">⭐</span></li>';
+    }).join("") + "</ul>";
+  }
+
+  function cartaoMissao(m){
+    var total = m.passos.length;
+    var ok = feitos(m);
+    var pct = total ? Math.round(ok/total*100) : 0;
+    var pronta = total > 0 && ok === total;
+    var tam = tamAtivo[m.id] || 5;
+
+    var linhas = m.passos.map(function(p){
+      return '<li class="passo' + (p.feito ? " feito" : "") + '">' +
+        '<button class="caixa" data-marcar="' + m.id + "|" + p.id + '" aria-pressed="' + (p.feito?"true":"false") +
+          '" aria-label="' + (p.feito ? "Desmarcar" : "Concluir") + ": " + esc(p.texto) + '">✓</button>' +
+        '<span class="passo-txt">' + esc(p.texto) + "</span>" +
+        (p.feito
+          ? '<span class="estrela-ganha"' + (estrelaNova === p.id ? ' data-novo="1"' : "") + ">⭐</span>"
+          : '<span class="min">' + p.min + "m</span>") +
+        '<button class="mini apagar" data-del-passo="' + m.id + "|" + p.id + '" aria-label="Apagar passo">✕</button>' +
+      "</li>";
+    }).join("");
+
+    var vazioAviso = total === 0
+      ? '<p class="quebra-aviso">Essa missão ainda é um bloco só — e bloco a gente empurra. <strong>Quebre em 3 ou 4 passos</strong>, começando por um bem bobo.</p>'
+      : "";
+
+    return '<article class="missao' + (pronta ? " pronta" : "") + '" style="--cor:' + CORES[m.cor % CORES.length] + '">' +
+      '<div class="m-cabeca">' +
+        '<button class="m-emoji" data-cor="' + m.id + '" title="Trocar a cor da missão">' + esc(m.emoji) + "</button>" +
+        '<div class="m-titulo">' +
+          "<h3>" + esc(m.titulo) + "</h3>" +
+          '<div class="m-meta">' +
+            "<span>" + ok + " de " + total + " passos</span>" +
+            (m.exemplo ? '<span class="chip chip-ex">exemplo</span>' : "") +
+            (pronta ? '<span class="chip" style="background:var(--ouro-suave);border-color:var(--ouro-viva);color:var(--ouro)">🏆 completa</span>' : "") +
+          "</div>" +
+        "</div>" +
+        '<div class="anel" style="--p:' + pct + '" title="' + pct + '% concluída"><span>' + pct + "</span></div>" +
+        '<div class="m-ferramentas">' +
+          '<button class="mini" data-subir="' + m.id + '" aria-label="Mover para o topo">↑</button>' +
+          '<button class="mini" data-depois="' + m.id + '" aria-label="Guardar para depois">🗄</button>' +
+          '<button class="mini" data-del-missao="' + m.id + '" aria-label="Apagar missão">✕</button>' +
+        "</div>" +
+      "</div>" +
+      (total ? '<ul class="passos">' + linhas + "</ul>" : "") +
+      vazioAviso +
+      '<div class="add-passo">' +
+        '<input class="campo" data-novo-passo="' + m.id + '" placeholder="' +
+          (total === 0 ? "Primeiro passo — bem pequeno" : "Mais um passo…") + '" maxlength="120">' +
+        '<div class="tamanhos" role="group" aria-label="Tamanho do passo">' +
+          TAMANHOS.map(function(t){
+            return '<button data-tam="' + m.id + "|" + t + '" aria-pressed="' + (t === tam ? "true":"false") +
+                   '" title="' + ROTULO_TAM[t] + '">' + t + "m</button>";
+          }).join("") +
+        "</div>" +
+        '<button class="bt bt-fantasma bt-mini" data-add-passo="' + m.id + '">+ Passo</button>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function pintarMissoes(){
+    var hoje = S.missoes.filter(function(m){ return m.status === "hoje" || m.status === "feita"; });
+    var depois = S.missoes.filter(function(m){ return m.status === "depois"; });
+
+    var ativas = hoje.filter(function(m){ return m.status === "hoje"; }).length;
+    document.getElementById("aviso-tres").innerHTML = ativas > 3
+      ? '<div class="aviso-tres"><span aria-hidden="true">🧠</span><div><strong>' + ativas +
+        " missões abertas hoje.</strong> Mais de três costuma virar zero — guarde alguma em “Depois” sem culpa; ela continua aí.</div></div>"
+      : "";
+
+    var alvo = document.getElementById("missoes");
+    if (!hoje.length){
+      alvo.innerHTML = '<article class="painel" style="padding:22px 18px"><p class="vazio" style="margin:0">' +
+        "Nenhuma missão por aqui. Escreva uma acima — <strong>vale até “responder aquela mensagem”</strong>.</p></article>";
+    } else {
+      alvo.innerHTML = hoje.map(cartaoMissao).join("");
+    }
+
+    document.getElementById("gaveta-cont").textContent = depois.length ? depois.length : "";
+    document.getElementById("gaveta-corpo").innerHTML = depois.length
+      ? depois.map(function(m){
+          return '<div class="item-depois"><span aria-hidden="true">' + esc(m.emoji) + "</span>" +
+            '<span class="nome">' + esc(m.titulo) + "</span>" +
+            '<span class="chip">' + m.passos.length + "p</span>" +
+            '<button class="bt bt-fantasma bt-mini" data-hoje="' + m.id + '">Trazer pra hoje</button>' +
+            '<button class="mini" data-del-missao="' + m.id + '" aria-label="Apagar missão">✕</button></div>';
+        }).join("")
+      : '<p class="vazio" style="margin:0">Gaveta vazia. É aqui que mora o que não é pra hoje.</p>';
+  }
+
+  function pintarInbox(){
+    var ul = document.getElementById("captura-lista");
+    ul.innerHTML = S.inbox.map(function(it){
+      return "<li><span aria-hidden=\"true\">💭</span><span class=\"nome\">" + esc(it.texto) + "</span>" +
+        '<button class="bt bt-fantasma bt-mini" data-virar="' + it.id + '">Virar missão</button>' +
+        '<button class="mini" data-del-inbox="' + it.id + '" aria-label="Descartar">✕</button></li>';
+    }).join("");
+  }
+
+  function pintarTudo(){
+    pintarHud(); pintarAgora(); pintarPique(); pintarColheita(); pintarMissoes(); pintarInbox();
+  }
+
+  /* ====================== modo foco ====================== */
+  var foco = { mid:null, pid:null, resta:0, total:0, tick:null, pausado:false };
+  var CIRC = 2 * Math.PI * 52;
+
+  function abrirFoco(mid, pid){
+    var m = acharMissao(mid); if (!m) return;
+    var p = acharPasso(m, pid); if (!p) return;
+    foco.mid = mid; foco.pid = pid;
+    foco.total = p.min * 60; foco.resta = foco.total; foco.pausado = false;
+    document.getElementById("foco-de").textContent = m.emoji + "  " + m.titulo;
+    document.getElementById("foco-passo").textContent = p.texto;
+    document.getElementById("foco-msg").textContent = "Só esse passo. Nada mais.";
+    document.getElementById("foco-pausa").textContent = "Pausar";
+    document.getElementById("foco").hidden = false;
+    pintarRelogio();
+    clearInterval(foco.tick);
+    foco.tick = setInterval(passarSegundo, 1000);
+    if (ctxAudio && ctxAudio.state === "suspended") ctxAudio.resume();
+    document.getElementById("foco-feito").focus();
+  }
+  function fecharFoco(){
+    clearInterval(foco.tick); foco.tick = null;
+    document.getElementById("foco").hidden = true;
+    foco.mid = foco.pid = null;
+  }
+  function passarSegundo(){
+    if (foco.pausado) return;
+    foco.resta--;
+    if (foco.resta <= 0){
+      foco.resta = 0;
+      clearInterval(foco.tick); foco.tick = null;
+      som("passo");
+      document.getElementById("foco-msg").textContent = "Tempo fechado. Marcou? Se faltou pouco, pega +5 min.";
+    }
+    pintarRelogio();
+  }
+  function pintarRelogio(){
+    var mm = Math.floor(foco.resta / 60), ss = foco.resta % 60;
+    document.getElementById("foco-num").textContent = String(mm).padStart(2,"0") + ":" + String(ss).padStart(2,"0");
+    var frac = foco.total ? foco.resta / foco.total : 0;
+    document.getElementById("foco-arco").style.strokeDashoffset = (CIRC * (1 - frac)).toFixed(1);
+  }
+
+  /* ====================== eventos ====================== */
+  document.addEventListener("click", function(ev){
+    var t = ev.target.closest("button");
+    if (!t) return;
+    var d = t.dataset;
+
+    if (d.marcar){
+      var pr = d.marcar.split("|");
+      marcarPasso(pr[0], pr[1], ev);
+      return;
+    }
+    if (d.focar){
+      var pf = d.focar.split("|");
+      abrirFoco(pf[0], pf[1]);
+      return;
+    }
+    if (t.id === "trocar-passo"){
+      idxAgora++; pintarAgora();
+      return;
+    }
+    if (d.addPasso){ addPasso(d.addPasso); return; }
+    if (d.tam){
+      var pt = d.tam.split("|");
+      tamAtivo[pt[0]] = Number(pt[1]);
+      pintarMissoes();
+      var cmp = document.querySelector('input[data-novo-passo="' + pt[0] + '"]');
+      if (cmp) cmp.focus();
+      return;
+    }
+    if (d.delPasso){
+      var pd = d.delPasso.split("|");
+      var md = acharMissao(pd[0]);
+      if (md){
+        var alvo = acharPasso(md, pd[1]);
+        if (alvo && alvo.feito && alvo.feitoEm && hojeISO(new Date(alvo.feitoEm)) === hojeISO()) registrarDia(-1);
+        md.passos = md.passos.filter(function(p){ return p.id !== pd[1]; });
+        salvar(); pintarTudo();
+      }
+      return;
+    }
+    if (d.cor){
+      var mc = acharMissao(d.cor);
+      if (mc){ mc.cor = (mc.cor + 1) % CORES.length; salvar(); pintarMissoes(); }
+      return;
+    }
+    if (d.subir){
+      var ms = acharMissao(d.subir);
+      if (ms){
+        S.missoes = S.missoes.filter(function(m){ return m.id !== ms.id; });
+        S.missoes.unshift(ms);
+        idxAgora = 0;
+        salvar(); pintarTudo();
+      }
+      return;
+    }
+    if (d.depois){
+      var mdp = acharMissao(d.depois);
+      if (mdp){ mdp.status = "depois"; idxAgora = 0; salvar(); pintarTudo(); }
+      return;
+    }
+    if (d.hoje){
+      var mh = acharMissao(d.hoje);
+      if (mh){ mh.status = "hoje"; idxAgora = 0; salvar(); pintarTudo(); }
+      return;
+    }
+    if (d.delMissao){
+      var mx = acharMissao(d.delMissao);
+      if (mx && (mx.passos.length === 0 || window.confirm("Apagar “" + mx.titulo + "” e seus passos?"))){
+        S.missoes = S.missoes.filter(function(m){ return m.id !== mx.id; });
+        idxAgora = 0; salvar(); pintarTudo();
+      }
+      return;
+    }
+    if (d.virar){
+      var it = null;
+      S.inbox.forEach(function(x){ if (x.id === d.virar) it = x; });
+      if (it){
+        S.missoes.unshift({ id:id(), titulo:it.texto, emoji:EMOJIS[S.missoes.length % EMOJIS.length],
+          cor:S.missoes.length % CORES.length, status:"hoje", criadaEm:Date.now(), passos:[] });
+        S.inbox = S.inbox.filter(function(x){ return x.id !== d.virar; });
+        salvar(); pintarTudo();
+      }
+      return;
+    }
+    if (d.delInbox){
+      S.inbox = S.inbox.filter(function(x){ return x.id !== d.delInbox; });
+      salvar(); pintarInbox();
+      return;
+    }
+    if (d.pique){
+      S.pique = d.pique; idxAgora = 0; salvar(); pintarAgora(); pintarPique();
+      return;
+    }
+    if (d.emoji){
+      novoEmoji = d.emoji;
+      var eb = document.querySelectorAll("#nova-emojis button");
+      for (var i=0;i<eb.length;i++) eb[i].setAttribute("aria-pressed", eb[i].dataset.emoji === novoEmoji ? "true":"false");
+      return;
+    }
+
+    if (t.id === "nova-add"){ novaMissao(); return; }
+    if (t.id === "captura-add"){
+      var ci = document.getElementById("captura-txt");
+      var tx = ci.value.trim();
+      if (tx){ S.inbox.unshift({ id:id(), texto:tx }); ci.value = ""; salvar(); pintarInbox(); }
+      ci.focus();
+      return;
+    }
+    if (t.id === "btn-som"){
+      S.som = !S.som; salvar(); pintarHud();
+      if (S.som) som("passo");
+      return;
+    }
+    if (t.id === "limpar-tudo"){
+      if (window.confirm("Isso apaga todas as missões, passos e estrelas. Tem certeza?")){
+        S.missoes = []; S.inbox = []; S.xp = 0; S.dias = {}; S.serie = 0; S.ultimoDia = ""; S.semeado = true;
+        salvar(); pintarTudo();
+      }
+      return;
+    }
+
+    if (t.id === "foco-feito"){
+      var fm = foco.mid, fp = foco.pid;
+      fecharFoco();
+      if (fm && fp) marcarPasso(fm, fp, null);
+      return;
+    }
+    if (t.id === "foco-pausa"){
+      foco.pausado = !foco.pausado;
+      t.textContent = foco.pausado ? "Retomar" : "Pausar";
+      document.getElementById("foco-msg").textContent = foco.pausado ? "Pausado. Volta quando quiser." : "Só esse passo. Nada mais.";
+      return;
+    }
+    if (t.id === "foco-mais"){
+      foco.resta += 300; foco.total += 300;
+      if (!foco.tick) foco.tick = setInterval(passarSegundo, 1000);
+      document.getElementById("foco-msg").textContent = "Mais 5 min. Sem pressa.";
+      pintarRelogio();
+      return;
+    }
+    if (t.id === "foco-sair"){
+      fecharFoco();
+      return;
+    }
+  });
+
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !document.getElementById("foco").hidden){ fecharFoco(); return; }
+    if (ev.key !== "Enter") return;
+    var a = document.activeElement;
+    if (!a) return;
+    if (a.id === "nova-titulo"){ novaMissao(); }
+    else if (a.id === "captura-txt"){ document.getElementById("captura-add").click(); }
+    else if (a.dataset && a.dataset.novoPasso){ addPasso(a.dataset.novoPasso); }
+  });
+
+  /* ====================== arranque ====================== */
+  document.getElementById("nova-emojis").innerHTML = EMOJIS.map(function(e, i){
+    return '<button data-emoji="' + e + '" aria-pressed="' + (i===0?"true":"false") + '" aria-label="Ícone ' + e + '">' + e + "</button>";
+  }).join("");
+
+  var salvo = lerLocal();
+  if (salvo) adotar(salvo);
+  if (!S.semeado && !S.missoes.length){ semear(); gravarLocal(); }
+  novoIdx = S.missoes.length;
+  if (S.ultimoDia && S.ultimoDia !== hojeISO() && S.ultimoDia !== ontemISO()) S.serie = 0;
+
+  pintarTudo();
+  ligarNuvem();
+})();
+</script>
