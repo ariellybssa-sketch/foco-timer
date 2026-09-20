@@ -2,7 +2,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-
 <style>
 /* ---------- tokens: claro (padrao) ---------- */
 :root{
@@ -24,6 +23,11 @@
   --ceu:#1B8FC4;
   --verde:#11875F;
   --rosa:#C0399B;
+  /* vermelho fixo (não varia por tema) p/ o banner crítico de prazo vencendo —
+     texto branco em cima precisa de >=4.5:1; o --coral claro do modo escuro
+     (#FF8097, pensado p/ ser texto PEQUENO sobre fundo escuro) só dá ~2.4:1
+     como fundo grande com branco por cima. Este dá >=5.6:1 nos dois temas. */
+  --alerta:#C22B44;
   --sombra:0 1px 2px rgba(30,26,46,.06), 0 8px 24px -12px rgba(30,26,46,.18);
   --sombra-alta:0 2px 4px rgba(30,26,46,.08), 0 18px 44px -16px rgba(30,26,46,.28);
   --raio:14px;
@@ -277,7 +281,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 .passos{list-style:none;margin:0;padding:0 0 4px}
 .passo{
-  display:flex;align-items:center;gap:11px;padding:9px 14px 9px 13px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px 11px;padding:9px 14px 9px 13px;
   border-top:1px dashed var(--linha);
 }
 .passo:hover{background:var(--folha-2)}
@@ -289,7 +293,12 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 }
 .caixa:hover{transform:scale(1.12);border-color:var(--cor)}
 .passo.feito .caixa{background:var(--ouro-viva);border-color:var(--ouro-viva);color:#2A1A00}
-.passo-txt{flex:1;min-width:0;font-size:14.5px;word-break:break-word;line-height:1.4}
+/* flex-basis 120px (não 0) é o que importa aqui: com "flex:1" puro (base 0%), o
+   algoritmo de quebra de linha trata este item como ~0px ao decidir se o chip
+   de dica (flex:none, nowrap) cabe do lado — decide que sim, e sobra ~0px real
+   pra esse texto crescer depois, e o word-break então quebra letra por letra.
+   Com uma base realista, o chip é empurrado pra própria linha quando aperta. */
+.passo-txt{flex:1 1 120px;min-width:0;font-size:14.5px;word-break:break-word;line-height:1.4}
 .passo.feito .passo-txt{color:var(--tinta-3);text-decoration:line-through;text-decoration-color:var(--linha-forte)}
 .passo .min{
   font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--tinta-3);
@@ -394,6 +403,182 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
+
+/* ====================== v2: correção crítica ======================
+   Sem isto, qualquer elemento com o atributo `hidden` (a tela de foco,
+   o painel de backup) fica visível fora do artifact — porque só o
+   wrapper da plataforma injeta esta regra. O arquivo precisa se
+   virar sozinho quando aberto direto do disco. */
+[hidden]{display:none !important}
+
+/* ---------- indicador de salvamento ---------- */
+.status-chip{display:flex;align-items:center;gap:7px;cursor:default}
+.status-chip .ponto{width:8px;height:8px;border-radius:99px;background:var(--verde);flex:none}
+.status-chip.local .ponto{background:var(--ouro-viva)}
+.status-chip.erro .ponto{background:var(--coral)}
+.status-chip.erro{border-color:var(--coral)}
+.status-chip .txt{font-size:11.5px;font-weight:700;color:var(--tinta-2);max-width:120px;line-height:1.2}
+
+/* ---------- tokens de prazo (novos, mesma lógica dos demais) ---------- */
+:root{
+  --laranja:#C25A00;
+  --laranja-suave:#FFE8D1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --laranja:#FFA85C;
+    --laranja-suave:#3D2408;
+  }
+}
+:root[data-theme="dark"]{
+  --laranja:#FFA85C;
+  --laranja-suave:#3D2408;
+}
+
+/* ---------- radar de prazos ---------- */
+.radar-envoltorio{margin-block:22px 0}
+.radar-titulo{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.radar-titulo h2{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tinta-2)}
+.radar-titulo .cont{font-size:12px;color:var(--tinta-3);font-weight:600}
+.radar{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px}
+.radar-item{
+  flex:0 0 auto;min-width:208px;max-width:250px;
+  background:var(--folha);border:1px solid var(--linha);border-left:4px solid var(--cor);
+  border-radius:12px;padding:12px 14px;box-shadow:var(--sombra);
+}
+.radar-item .re-estado{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+  color:var(--cor);letter-spacing:.02em;
+}
+.radar-item h3{font-size:14.5px;font-weight:700;margin-top:6px;line-height:1.32;word-break:break-word}
+.radar-item .re-meta{font-size:12px;color:var(--tinta-3);margin-top:5px;line-height:1.4}
+.radar-item .re-nao-conf{
+  display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;font-weight:700;
+  color:var(--laranja);
+}
+.radar-vazio{
+  padding:16px 18px;border:1px dashed var(--linha-forte);border-radius:12px;
+  color:var(--tinta-3);font-size:13.5px;background:var(--folha-2);line-height:1.5;
+}
+
+/* ---------- largada do dia ---------- */
+.largada{
+  margin-block:16px 0;padding:16px 18px;border-radius:14px;
+  background:var(--uva-suave);border:1px solid color-mix(in srgb, var(--uva) 35%, transparent);
+  display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+}
+.largada.critico{background:var(--alerta);border-color:transparent}
+.largada.critico *{color:#fff !important}
+.largada .lg-corpo{flex:1;min-width:220px}
+.largada h2{font-size:15.5px;font-weight:800;color:var(--uva)}
+.largada p{margin:6px 0 0;font-size:13.5px;color:var(--tinta-2);line-height:1.55}
+.largada ul{margin:8px 0 0;padding-left:19px;font-size:13.5px;color:var(--tinta-2);line-height:1.6}
+.largada .lg-acoes{flex:none;display:flex;gap:8px}
+
+/* ---------- missão: frente, prazo, detalhes ---------- */
+.m-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.tag-frente{
+  font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  padding:2px 9px;border-radius:99px;border:1px solid var(--linha-forte);color:var(--tinta-2);
+  white-space:nowrap;
+}
+.tag-frente.escritorio{background:var(--uva-suave);border-color:transparent;color:var(--uva)}
+.tag-frente.calculista{background:var(--folha-2)}
+.m-radar-chip{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
+  padding:2px 9px;border-radius:99px;background:var(--folha-2);border:1px solid var(--linha);color:var(--tinta-3);
+  white-space:nowrap;
+}
+.m-detalhes{border-top:1px dashed var(--linha)}
+.m-detalhes>summary{
+  padding:9px 14px;cursor:pointer;list-style:none;font-size:11.5px;font-weight:700;
+  color:var(--tinta-3);letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:7px;
+}
+.m-detalhes>summary::-webkit-details-marker{display:none}
+.m-detalhes>summary::before{content:"▸";display:inline-block;transition:transform .15s ease}
+.m-detalhes[open]>summary::before{transform:rotate(90deg)}
+.m-detalhes-corpo{padding:2px 14px 13px;display:flex;flex-direction:column;gap:10px}
+.m-linha-campo{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.m-linha-campo label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--tinta-3);font-weight:600}
+.m-linha-campo input.campo{padding:7px 9px;font-size:13px;border-radius:8px}
+.campo-data{width:150px}
+.campo-num{width:60px}
+.campo-cliente{width:100%;min-width:160px;flex:1}
+.chk{flex-direction:row !important;align-items:center;gap:7px !important;font-size:12.5px !important;color:var(--tinta-2) !important}
+.chk input{width:16px;height:16px;accent-color:var(--uva)}
+.dica-passo{
+  display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+  padding:2px 7px;border-radius:7px;background:var(--folha-2);border:1px dashed var(--linha-forte);
+  color:var(--tinta-2);font-family:"JetBrains Mono",monospace;flex:none;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ---------- receitas ---------- */
+.receita-pop{position:relative}
+.receita-menu{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(360px,88vw);
+  background:var(--folha);border:1px solid var(--linha);border-radius:14px;box-shadow:var(--sombra-alta);
+  padding:8px;max-height:min(70vh,480px);overflow-y:auto;
+}
+.receita-grupo{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-3);padding:9px 9px 4px}
+.receita-item{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  padding:9px 9px;border-radius:9px;background:transparent;border:none;
+}
+.receita-item:hover{background:var(--folha-2)}
+.receita-item .re-emoji{font-size:19px;flex:none}
+.receita-item .re-txt{flex:1;min-width:0}
+.receita-item .re-txt strong{display:block;font-size:13.5px;line-height:1.3}
+.receita-item .re-txt span{display:block;font-size:11.5px;color:var(--tinta-3);margin-top:1px}
+
+/* ---------- fechamento do mês ---------- */
+.fechamento{border-top:1px solid var(--linha)}
+.fechamento-cabeca{display:flex;align-items:center;gap:10px;padding:14px 16px 0;flex-wrap:wrap}
+.fechamento-grupo{padding:10px 16px;border-top:1px dashed var(--linha)}
+.fechamento-grupo h4{font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.fechamento-grupo ul{list-style:none;margin:7px 0 0;padding:0;font-size:13px;color:var(--tinta-2)}
+.fechamento-grupo li{padding:4px 0;display:flex;justify-content:space-between;gap:10px}
+.fechamento-grupo li .fd-data{color:var(--tinta-3);font-family:"JetBrains Mono",monospace;font-size:11.5px;flex:none;font-variant-numeric:tabular-nums}
+
+/* ---------- overlay de backup (mesma receita do modo foco) ---------- */
+.backup{position:fixed;inset:0;z-index:92;display:grid;place-items:center;background:var(--papel);padding:24px;overflow-y:auto}
+.backup-in{width:min(560px,100%);background:var(--folha);border:1px solid var(--linha);border-radius:16px;box-shadow:var(--sombra-alta);padding:22px;margin-block:24px}
+.backup-in h2{font-size:19px}
+.backup-in p{font-size:13.5px;color:var(--tinta-2);margin:9px 0 0;line-height:1.55}
+.backup-in textarea{
+  width:100%;min-height:110px;margin-top:9px;padding:10px;border-radius:10px;
+  border:1px solid var(--linha-forte);background:var(--folha-2);color:var(--tinta);
+  font-family:"JetBrains Mono",monospace;font-size:11.5px;resize:vertical;
+}
+.backup-acoes{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.backup-linha{margin-top:20px;padding-top:18px;border-top:1px dashed var(--linha)}
+.backup-fechar{position:absolute;top:14px;right:14px}
+
+/* ---------- barra de desfazer ---------- */
+.desfazer{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:85;
+  background:var(--tinta);color:var(--papel);border-radius:12px;
+  padding:12px 12px 12px 17px;display:flex;align-items:center;gap:13px;
+  box-shadow:var(--sombra-alta);max-width:calc(100vw - 32px);overflow:hidden;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .desfazer{background:var(--folha);border:1px solid var(--linha-forte);color:var(--tinta)}
+}
+:root[data-theme="dark"] .desfazer{background:var(--folha);border:1px solid var(--linha-forte);color:var(--tinta)}
+.desfazer span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desfazer button{
+  background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;
+  padding:7px 12px;font-weight:700;font-size:13px;white-space:nowrap;flex:none;
+}
+.desfazer::before{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--ouro-viva);width:100%}
+.desfazer.rodando::before{animation:esvaziar 8s linear forwards}
+@keyframes esvaziar{from{width:100%}to{width:0%}}
+
+@media (max-width:640px){
+  .radar-item{min-width:180px}
+  .m-linha-campo{gap:8px}
+  .campo-data{width:132px}
+}
 </style>
 
 <header class="topo">
@@ -429,10 +614,35 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
           <div class="valor" id="hud-serie">0</div>
         </div>
       </div>
+      <button class="medidor status-chip" id="status-salvamento" type="button" title="Como sua agenda está sendo salva">
+        <span class="ponto" aria-hidden="true"></span>
+        <span class="txt">Verificando…</span>
+      </button>
       <button class="icone-btn" id="btn-som" aria-pressed="true" title="Ligar/desligar som">🔊</button>
     </div>
   </div>
 </header>
+
+<section class="env radar-envoltorio" aria-label="Radar de prazos">
+  <div class="radar-titulo">
+    <h2>Radar de prazos</h2>
+    <span class="cont" id="radar-cont"></span>
+  </div>
+  <div id="radar-corpo"></div>
+</section>
+
+<section class="env">
+  <div class="largada" id="largada" hidden>
+    <div class="lg-corpo">
+      <h2 id="largada-titulo">Bom dia.</h2>
+      <p id="largada-texto"></p>
+      <ul id="largada-lista"></ul>
+    </div>
+    <div class="lg-acoes">
+      <button class="bt bt-uva bt-mini" id="largada-ok">Começar o dia</button>
+    </div>
+  </div>
+</section>
 
 <main class="env mesa">
   <div class="coluna">
@@ -458,6 +668,15 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       <div class="trilha-estrelas" id="trilha" aria-hidden="true"></div>
       <div id="colheita-lista"></div>
     </article>
+
+    <article class="painel fechamento">
+      <div class="fechamento-cabeca">
+        <h2 style="font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)">Fechamento do mês</h2>
+        <span class="cont" id="fechamento-cont" style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--tinta-3)"></span>
+        <button class="bt bt-fantasma bt-mini" data-usar-receita="fechamento-mes">+ missão de fechamento</button>
+      </div>
+      <div id="fechamento-corpo"></div>
+    </article>
   </div>
 
   <div class="coluna">
@@ -468,6 +687,10 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
         <button class="bt bt-uva" id="nova-add">Criar</button>
       </div>
       <div class="emojis" id="nova-emojis" role="group" aria-label="Ícone da missão"></div>
+      <div class="receita-pop" style="margin-top:10px">
+        <button class="bt bt-fantasma bt-mini" id="receita-abrir" aria-expanded="false">📋 Usar uma receita pronta</button>
+        <div class="receita-menu" id="receita-menu" hidden></div>
+      </div>
     </article>
 
     <div id="aviso-tres"></div>
@@ -491,7 +714,8 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 </main>
 
 <p class="rodape env">
-  Salva sozinho neste aparelho e na sua conta.
+  <span id="rodape-status"></span> ·
+  <button id="abrir-backup">Backup e restauração</button> ·
   <button id="limpar-tudo">Apagar tudo e recomeçar</button>
 </p>
 
@@ -516,6 +740,32 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   </div>
 </div>
 
+<div class="backup" id="backup" hidden>
+  <div class="backup-in" style="position:relative">
+    <button class="icone-btn backup-fechar" id="backup-fechar" aria-label="Fechar">✕</button>
+    <h2>Backup e restauração</h2>
+    <p>Isto é uma cópia de segurança da sua agenda inteira. Guarde num lugar seguro de vez em quando — principalmente antes de mexer em algo grande.</p>
+    <textarea id="backup-saida" readonly></textarea>
+    <div class="backup-acoes">
+      <button class="bt bt-uva bt-mini" id="backup-copiar">Copiar backup</button>
+      <span class="pique-nota" id="backup-copiado" style="align-self:center"></span>
+    </div>
+    <div class="backup-linha">
+      <p style="margin-top:0"><strong>Restaurar de um backup.</strong> Cole o conteúdo de um backup salvo antes. Isso substitui os dados atuais.</p>
+      <textarea id="backup-entrada" placeholder="Cole aqui o backup copiado antes…"></textarea>
+      <div class="backup-acoes">
+        <button class="bt bt-fantasma bt-mini" id="backup-importar">Restaurar este backup</button>
+        <span class="pique-nota" id="backup-erro" style="align-self:center;color:var(--coral)"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="desfazer" id="desfazer" hidden>
+  <span id="desfazer-texto"></span>
+  <button id="desfazer-btn">Desfazer</button>
+</div>
+
 <div id="confete" aria-hidden="true"></div>
 
 <script>
@@ -532,6 +782,67 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   var TETO_PIQUE = {baixo:5, medio:15, alto:25};
   var NIVEIS = ["Semente","Brotinho","Pegando o jeito","Em ritmo","Foco afiado","Turbina ligada","Imparável","Lenda do foco"];
   var XP_POR_NIVEL = 150;
+  var PESO_ESTADO = { atrasado:0, vence:1, apertado:2, largar:3, radar:4 };
+  var MIN_UTEIS_DIA = 100; // heurística de minutos de foco/dia p/ estimar aperto — não é promessa, só prioriza
+
+  /* Receitas: missão já nasce quebrada em passos pequenos, com o comando certo
+     na hora certa. Duas frentes de trabalho, que não se confundem:
+     - escritorio  = advocacia própria (Lima Requena)
+     - calculista  = trabalho particular de calculista trabalhista (cliente: LB) */
+  var RECEITAS = [
+    { id:"peticao-inicial", frente:"escritorio", emoji:"⚖️", titulo:"Petição inicial trabalhista",
+      diasAntes:7, cliente:"",
+      passos:[
+        {texto:"Reunir relato e documentos do cliente", min:15},
+        {texto:"Rodar a petição inicial com os documentos", min:25, dica:"/peticao-inicial-trabalhista"},
+        {texto:"Conferir pedidos e valores gerados", min:15},
+        {texto:"Revisar qualificação e fatos", min:15},
+        {texto:"Ajustar teses e fundamentação", min:25},
+        {texto:"Revisão final antes do protocolo", min:15},
+        {texto:"Protocolar", min:5}
+      ]},
+    { id:"replica", frente:"escritorio", emoji:"📨", titulo:"Réplica ou outra peça",
+      diasAntes:5, cliente:"",
+      passos:[
+        {texto:"Ler a contestação ou manifestação contrária", min:15},
+        {texto:"Marcar pontos a rebater", min:15},
+        {texto:"Redigir a peça", min:25},
+        {texto:"Formatar no padrão do escritório", min:5, dica:"/padrao-peticoes-lima-requena"},
+        {texto:"Revisar e protocolar", min:15}
+      ]},
+    { id:"parametrizacao", frente:"calculista", emoji:"📐", titulo:"Parametrização de cálculo",
+      diasAntes:3, cliente:"LB — Leme Bevandick",
+      passos:[
+        {texto:"Mapear as folhas: sentença, embargos, acórdão", min:5},
+        {texto:"Extrair os parâmetros da decisão", min:25, dica:"/parametrizacao-calculo-trabalhista"},
+        {texto:"Conferir os parâmetros item a item", min:15},
+        {texto:"Entregar o documento de parametrização", min:5}
+      ]},
+    { id:"calculo-entrega", frente:"calculista", emoji:"🧮", titulo:"Cálculo e entrega",
+      diasAntes:4, cliente:"LB — Leme Bevandick", registraEntrega:true,
+      passos:[
+        {texto:"Montar a planilha de liquidação", min:25},
+        {texto:"Conferir os valores calculados", min:15},
+        {texto:"Redigir o e-mail de entrega", min:5, dica:"/email-entrega-calculos"},
+        {texto:"Enviar o e-mail com os cálculos", min:2},
+        {texto:"Registrar a entrega no fechamento do mês", min:2}
+      ]},
+    { id:"impugnacao", frente:"calculista", emoji:"🛡️", titulo:"Impugnação de cálculos (resposta)",
+      diasAntes:5, cliente:"LB — Leme Bevandick",
+      passos:[
+        {texto:"Ler a impugnação apresentada pela reclamada", min:15},
+        {texto:"Montar o parecer técnico de resposta", min:25, dica:"/impugnacao-reclamante"},
+        {texto:"Conferir o parecer contra os cálculos originais", min:15},
+        {texto:"Enviar ou protocolar", min:5}
+      ]},
+    { id:"fechamento-mes", frente:"calculista", emoji:"🗓️", titulo:"Fechamento do mês — LB",
+      diasAntes:0, cliente:"LB — Leme Bevandick",
+      passos:[
+        {texto:"Conferir entregas do mês contra os e-mails enviados", min:15},
+        {texto:"Emitir nota ou enviar cobrança", min:15},
+        {texto:"Confirmar recebimento", min:2}
+      ]}
+  ];
 
   var S = {
     missoes: [],
@@ -543,7 +854,9 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     pique: "alto",
     som: true,
     semeado: false,
-    rev: 0
+    rev: 0,
+    entregas: [],   // {id, missaoId, data(ms), titulo, cliente} — histórico p/ fechamento do mês
+    rituais: {}     // { "AAAA-MM-DD": { largada:true } }
   };
 
   var idxAgora = 0;       // qual candidato o painel Agora está mostrando
@@ -579,11 +892,117 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   function feitos(m){ var n=0; for (var i=0;i<m.passos.length;i++) if (m.passos[i].feito) n++; return n; }
   function nivelDe(xp){ return Math.min(NIVEIS.length, 1 + Math.floor(xp / XP_POR_NIVEL)); }
 
-  /* ====================== persistência ====================== */
+  /* ====================== prazos (espelho, nunca fonte) ======================
+     A agenda NUNCA calcula prazo processual (sem dias úteis, feriado forense,
+     suspensão ou recesso). Ela só espelha a data que a advogada já conferiu
+     no PJe, e ajuda a decidir quando começar — que é o problema real
+     ("prazo chega em cima"), não o vencimento em si. */
+  function paraData(iso){ return new Date(iso + "T00:00:00"); }
+  function diasEntre(a, b){ return Math.round((b - a) / 86400000); }
+
+  function estadoPrazo(m){
+    if (!m.prazo) return null;
+    var hoje = paraData(hojeISO());
+    var prazo = paraData(m.prazo);
+    var diasAteVencer = diasEntre(hoje, prazo);
+    var diasAntes = (m.diasAntes == null ? 3 : m.diasAntes);
+    var largada = new Date(prazo);
+    largada.setDate(largada.getDate() - diasAntes);
+    var diasAteLargada = diasEntre(hoje, largada);
+    var minRestantes = m.passos.filter(function(p){ return !p.feito; }).reduce(function(s,p){ return s+p.min; }, 0);
+    var diasNecessarios = Math.ceil(minRestantes / MIN_UTEIS_DIA);
+
+    if (diasAteVencer < 0) return "atrasado";
+    if (diasAteVencer <= 1) return "vence";
+    if (diasAteLargada <= 0 && diasNecessarios >= diasAteVencer) return "apertado";
+    if (diasAteLargada <= 0) return "largar";
+    return "radar";
+  }
+  function rotuloEstado(est){
+    return {
+      atrasado:"🔴 Prazo já passou",
+      vence:"🔴 Vence já já",
+      apertado:"🟠 Apertado",
+      largar:"🟣 Hora de largar",
+      radar:"🔵 No radar"
+    }[est] || "";
+  }
+  function corEstado(est){
+    return {
+      atrasado:"var(--coral)", vence:"var(--coral)", apertado:"var(--laranja)",
+      largar:"var(--uva)", radar:"var(--ceu)"
+    }[est] || "var(--tinta-3)";
+  }
+  function formatarDataBR(iso){
+    var d = paraData(iso);
+    return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0");
+  }
+  function prazosAtivos(){
+    var lista = [];
+    S.missoes.forEach(function(m){
+      if (m.status === "feita") return;
+      if (!m.prazo) return;
+      lista.push({ m:m, est:estadoPrazo(m) });
+    });
+    lista.sort(function(a,b){
+      var pa = PESO_ESTADO[a.est] != null ? PESO_ESTADO[a.est] : 5;
+      var pb = PESO_ESTADO[b.est] != null ? PESO_ESTADO[b.est] : 5;
+      if (pa !== pb) return pa - pb;
+      return a.m.prazo < b.m.prazo ? -1 : (a.m.prazo > b.m.prazo ? 1 : 0);
+    });
+    return lista;
+  }
+
+  /* ====================== persistência ======================
+     Três estados possíveis, sempre visíveis — uma ferramenta que guarda
+     trabalho jurídico não pode falhar em silêncio:
+       "Salvo na conta"      -> banco do artifact, sincroniza entre aparelhos
+       "Só este navegador"   -> localStorage funcionando, mas só aqui
+       "Não está salvando"   -> nada funcionou; copie um backup agora */
   var bd = null, ref = null, pushTimer = null;
+  var sincronizado = false;   // já recebemos o 1º snapshot da nuvem?
+  var pendentePush = false;   // salvou algo local antes de sincronizar?
+  var nuvemDisponivel = false;
+  var nuvemErro = false;
+  var localOk = false;
+
+  function testarLocalStorage(){
+    try {
+      var k = "__teste_" + Date.now();
+      localStorage.setItem(k, "1");
+      localStorage.removeItem(k);
+      localOk = true;
+    } catch(e){ localOk = false; }
+  }
+  function atualizarStatusSalvamento(){
+    var el = document.getElementById("status-salvamento");
+    if (!el) return;
+    el.classList.remove("local","erro");
+    var txt = el.querySelector(".txt");
+    var rotulo, titulo;
+    if (nuvemDisponivel && sincronizado && !nuvemErro){
+      rotulo = "Salvo na conta";
+      titulo = "Sincronizado com a sua conta. Abre igual em outro aparelho.";
+    } else if (localOk){
+      el.classList.add("local");
+      rotulo = "Só este navegador";
+      titulo = "Salvando só neste navegador. Se limpar os dados do navegador, perde tudo — use o backup de vez em quando.";
+    } else {
+      el.classList.add("erro");
+      rotulo = "⚠ Não está salvando";
+      titulo = "Não consegui salvar nem localmente. Copie um backup agora pelo rodapé, ou seus dados podem se perder ao fechar a página.";
+    }
+    txt.textContent = rotulo;
+    el.title = titulo;
+    var rp = document.getElementById("rodape-status");
+    if (rp) rp.textContent = rotulo === "Salvo na conta" ? "Salva sozinho na sua conta"
+                            : rotulo === "Só este navegador" ? "Salva só neste navegador"
+                            : "⚠ Não está salvando agora — faça um backup";
+  }
 
   function gravarLocal(){
-    try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch(e){}
+    try { localStorage.setItem(CHAVE, JSON.stringify(S)); localOk = true; }
+    catch(e){ localOk = false; }
   }
   function lerLocal(){
     try {
@@ -592,9 +1011,29 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       return JSON.parse(bruto);
     } catch(e){ return null; }
   }
+  function migrarMissao(m){
+    return {
+      id: m.id, titulo: m.titulo, emoji: m.emoji, cor: m.cor || 0,
+      status: m.status || "hoje",
+      criadaEm: m.criadaEm || Date.now(),
+      feitaEm: m.feitaEm,
+      exemplo: !!m.exemplo,
+      frente: m.frente || null,
+      cliente: m.cliente || "",
+      processo: m.processo || "",
+      prazo: m.prazo || null,
+      prazoConferido: !!m.prazoConferido,
+      diasAntes: m.diasAntes == null ? 3 : m.diasAntes,
+      registraEntrega: !!m.registraEntrega,
+      receita: m.receita || null,
+      passos: Array.isArray(m.passos) ? m.passos.map(function(p){
+        return { id:p.id, texto:p.texto, min:p.min, feito:!!p.feito, feitoEm:p.feitoEm, dica:p.dica || null };
+      }) : []
+    };
+  }
   function adotar(dados){
     if (!dados || typeof dados !== "object") return;
-    S.missoes = Array.isArray(dados.missoes) ? dados.missoes : [];
+    S.missoes = Array.isArray(dados.missoes) ? dados.missoes.map(migrarMissao) : [];
     S.inbox   = Array.isArray(dados.inbox) ? dados.inbox : [];
     S.xp      = Number(dados.xp) || 0;
     S.dias    = dados.dias && typeof dados.dias === "object" ? dados.dias : {};
@@ -604,74 +1043,107 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     S.som     = dados.som !== false;
     S.semeado = !!dados.semeado;
     S.rev     = Number(dados.rev) || 0;
+    S.entregas = Array.isArray(dados.entregas) ? dados.entregas : [];
+    S.rituais = dados.rituais && typeof dados.rituais === "object" ? dados.rituais : {};
+  }
+  function clonarEstado(){
+    return JSON.parse(JSON.stringify({
+      missoes:S.missoes, inbox:S.inbox, xp:S.xp, dias:S.dias, serie:S.serie,
+      ultimoDia:S.ultimoDia, pique:S.pique, som:S.som, semeado:S.semeado, rev:S.rev,
+      entregas:S.entregas, rituais:S.rituais
+    }));
   }
   function salvar(){
     S.rev++;
     podarDias();
     gravarLocal();
-    if (ref){
+    if (ref && sincronizado){
       clearTimeout(pushTimer);
       pushTimer = setTimeout(empurrar, 400);
+    } else if (ref && !sincronizado){
+      pendentePush = true;
     }
+    atualizarStatusSalvamento();
   }
   function empurrar(){
     if (!ref) return;
-    ref.set({ cliente: EU, rev: S.rev, estado: JSON.parse(JSON.stringify({
-      missoes:S.missoes, inbox:S.inbox, xp:S.xp, dias:S.dias, serie:S.serie,
-      ultimoDia:S.ultimoDia, pique:S.pique, som:S.som, semeado:S.semeado, rev:S.rev
-    })) }).catch(function(e){
+    ref.set({ cliente: EU, rev: S.rev, estado: clonarEstado() }).then(function(){
+      pendentePush = false;
+    }).catch(function(e){
       if (e && e.code === "quota_exceeded") aviso("A memória da agenda encheu. Apague missões antigas para guardar novas.");
+      if (e && e.code === "revoked"){ nuvemErro = true; atualizarStatusSalvamento(); }
     });
   }
   function podarDias(){
     var chaves = Object.keys(S.dias).sort();
     while (chaves.length > 120){ delete S.dias[chaves.shift()]; }
-    // missões concluídas há mais de 7 dias saem da tela (a contagem do dia continua guardada)
+    // missões concluídas há mais de 7 dias saem da tela (a contagem do dia e as entregas continuam guardadas)
     var limite = Date.now() - 7*24*3600*1000;
     S.missoes = S.missoes.filter(function(m){
       return !(m.status === "feita" && m.feitaEm && m.feitaEm < limite);
     });
+    // rituais: guarda só os últimos 30 dias
+    var chavesR = Object.keys(S.rituais).sort();
+    while (chavesR.length > 30){ delete S.rituais[chavesR.shift()]; }
   }
 
   function ligarNuvem(){
-    if (!window.claude || !window.claude.use) return;
+    if (!window.claude || !window.claude.use){ atualizarStatusSalvamento(); return; }
     window.claude.use("db").then(function(d){
-      if (!d) return;
+      if (!d){ atualizarStatusSalvamento(); return; }
+      nuvemDisponivel = true;
       bd = d;
       ref = bd.doc("agenda/estado");
       ref.onSnapshot(function(snap){
-        if (!snap.exists){ empurrar(); return; }
+        var primeira = !sincronizado;
+        if (!snap.exists){
+          sincronizado = true;
+          if (primeira) empurrar(); // semeia a nuvem com o que já temos localmente
+          atualizarStatusSalvamento();
+          return;
+        }
         var corpo = snap.data() || {};
         var remoto = corpo.estado;
         var revR = Number(corpo.rev) || 0;
-        if (!remoto) return;
         // adota quando o remoto está à frente, ou quando está empatado mas veio de outro aparelho
-        if (revR > S.rev || (revR === S.rev && corpo.cliente !== EU)){
+        if (remoto && (revR > S.rev || (revR === S.rev && corpo.cliente !== EU))){
           adotar(remoto);
           gravarLocal();
           pintarTudo();
         }
+        sincronizado = true;
+        if (primeira && pendentePush){ pendentePush = false; empurrar(); }
+        atualizarStatusSalvamento();
       }, function(err){
         if (err && err.code !== "revoked") console.warn("sync:", err.code);
+        if (err && err.code === "revoked"){ nuvemErro = true; }
+        atualizarStatusSalvamento();
       });
-    }).catch(function(){});
+    }).catch(function(){ atualizarStatusSalvamento(); });
   }
 
   /* ====================== exemplos ====================== */
   function semear(){
     var agora = Date.now();
+    var em5dias = new Date(); em5dias.setDate(em5dias.getDate()+5);
+    var prazoExemplo = hojeISO(em5dias);
     S.missoes = [
-      { id:id(), titulo:"Entregar o relatório do mês", emoji:"🧾", cor:0, status:"hoje", exemplo:true, criadaEm:agora, passos:[
-        { id:id(), texto:"Abrir o arquivo e olhar por 2 minutos", min:2, feito:false },
-        { id:id(), texto:"Copiar os números da planilha", min:15, feito:false },
-        { id:id(), texto:"Escrever só a conclusão", min:25, feito:false },
-        { id:id(), texto:"Anexar no e-mail e mandar", min:5, feito:false }
-      ]},
-      { id:id(), titulo:"Deixar a cozinha respirável", emoji:"🧹", cor:3, status:"hoje", exemplo:true, criadaEm:agora, passos:[
-        { id:id(), texto:"Colocar uma música antes de começar", min:2, feito:false },
-        { id:id(), texto:"Só a pia — nada além dela", min:15, feito:false },
-        { id:id(), texto:"Passar o pano na bancada", min:5, feito:false }
-      ]}
+      { id:id(), titulo:"Entregar o relatório do mês", emoji:"🧾", cor:0, status:"hoje", exemplo:true, criadaEm:agora,
+        frente:null, cliente:"", processo:"", prazo:null, prazoConferido:false, diasAntes:3, registraEntrega:false, receita:null,
+        passos:[
+          { id:id(), texto:"Abrir o arquivo e olhar por 2 minutos", min:2, feito:false },
+          { id:id(), texto:"Copiar os números da planilha", min:15, feito:false },
+          { id:id(), texto:"Escrever só a conclusão", min:25, feito:false },
+          { id:id(), texto:"Anexar no e-mail e mandar", min:5, feito:false }
+        ]},
+      { id:id(), titulo:"Parametrização de cálculo — processo exemplo", emoji:"📐", cor:1, status:"hoje", exemplo:true, criadaEm:agora,
+        frente:"calculista", cliente:"LB — Leme Bevandick", processo:"", prazo:prazoExemplo, prazoConferido:true, diasAntes:3, registraEntrega:false, receita:"parametrizacao",
+        passos:[
+          { id:id(), texto:"Mapear as folhas: sentença, embargos, acórdão", min:5, feito:false },
+          { id:id(), texto:"Extrair os parâmetros da decisão", min:25, feito:false, dica:"/parametrizacao-calculo-trabalhista" },
+          { id:id(), texto:"Conferir os parâmetros item a item", min:15, feito:false },
+          { id:id(), texto:"Entregar o documento de parametrização", min:5, feito:false }
+        ]}
     ];
     S.semeado = true;
   }
@@ -745,6 +1217,34 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     console.warn(txt);
   }
 
+  /* ====================== desfazer ======================
+     Substitui window.confirm (que não roda no iframe do artifact e deixava
+     os botões de apagar inertes). Toda exclusão é imediata; uma barra some
+     em 8s e desfaz a ação inteira restaurando o snapshot anterior. */
+  var desfazerSnapshot = null;
+  var desfazerTimer = null;
+
+  function mostrarDesfazer(texto, snapshotAntes){
+    desfazerSnapshot = snapshotAntes;
+    var el = document.getElementById("desfazer");
+    document.getElementById("desfazer-texto").textContent = texto;
+    el.hidden = false;
+    el.classList.remove("rodando");
+    void el.offsetWidth; // força reflow p/ a animação da barrinha reiniciar
+    el.classList.add("rodando");
+    clearTimeout(desfazerTimer);
+    desfazerTimer = setTimeout(function(){ el.hidden = true; desfazerSnapshot = null; }, 8000);
+  }
+  function executarDesfazer(){
+    if (!desfazerSnapshot) return;
+    adotar(desfazerSnapshot);
+    clearTimeout(desfazerTimer);
+    document.getElementById("desfazer").hidden = true;
+    desfazerSnapshot = null;
+    idxAgora = 0;
+    salvar(); pintarTudo();
+  }
+
   /* ====================== ações ====================== */
   function registrarDia(delta){
     var h = hojeISO();
@@ -768,7 +1268,12 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       p.feito = false; delete p.feitoEm;
       S.xp = Math.max(0, S.xp - 10);
       if (eraHoje) registrarDia(-1);
-      if (m.status === "feita"){ m.status = "hoje"; delete m.feitaEm; }
+      if (m.status === "feita"){
+        m.status = "hoje"; delete m.feitaEm;
+        if (m.registraEntrega){
+          S.entregas = S.entregas.filter(function(en){ return en.missaoId !== m.id; });
+        }
+      }
       salvar(); pintarTudo();
       return;
     }
@@ -789,6 +1294,12 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       m.status = "feita";
       m.feitaEm = Date.now();
       S.xp += 40;
+      if (m.registraEntrega){
+        var jaTem = S.entregas.some(function(en){ return en.missaoId === m.id; });
+        if (!jaTem){
+          S.entregas.unshift({ id:id(), missaoId:m.id, data:Date.now(), titulo:m.titulo, cliente:m.cliente||"" });
+        }
+      }
       setTimeout(function(){ festaMissao(m.titulo); }, 260);
     } else {
       som("passo");
@@ -811,11 +1322,12 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     var campo = document.getElementById("nova-titulo");
     var t = campo.value.trim();
     if (!t) { campo.focus(); return; }
-    var quantasHoje = S.missoes.filter(function(m){ return m.status === "hoje"; }).length;
     S.missoes.unshift({
       id:id(), titulo:t, emoji:novoEmoji, cor:novoIdx % CORES.length,
-      status: quantasHoje >= 3 ? "depois" : "hoje",
-      criadaEm:Date.now(), passos:[]
+      status:"hoje", criadaEm:Date.now(),
+      frente:null, cliente:"", processo:"",
+      prazo:null, prazoConferido:false, diasAntes:3, registraEntrega:false, receita:null,
+      passos:[]
     });
     novoIdx++;
     campo.value = "";
@@ -824,13 +1336,49 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     if (primeiro) primeiro.focus();
   }
 
+  function criarDeReceita(receitaId){
+    var r = null;
+    RECEITAS.forEach(function(x){ if (x.id === receitaId) r = x; });
+    if (!r) return;
+    S.missoes.unshift({
+      id:id(), titulo:r.titulo, emoji:r.emoji, cor: novoIdx % CORES.length,
+      status:"hoje", criadaEm:Date.now(),
+      frente:r.frente, cliente:r.cliente || "", processo:"",
+      prazo:null, prazoConferido:false, diasAntes:r.diasAntes, registraEntrega: !!r.registraEntrega,
+      receita:r.id,
+      passos: r.passos.map(function(p){ return { id:id(), texto:p.texto, min:p.min, feito:false, dica:p.dica || null }; })
+    });
+    novoIdx++;
+    salvar(); pintarTudo();
+  }
+
+  function apagarMissao(mid){
+    var mx = acharMissao(mid);
+    if (!mx) return;
+    var antes = clonarEstado();
+    S.missoes = S.missoes.filter(function(m){ return m.id !== mid; });
+    // o registro de entrega (fechamento do mês) sobrevive mesmo se a missão for apagada depois
+    idxAgora = 0;
+    salvar(); pintarTudo();
+    mostrarDesfazer("Missão “" + mx.titulo + "” apagada.", antes);
+  }
+
+  function limparTudo(){
+    var antes = clonarEstado();
+    S.missoes = []; S.inbox = []; S.xp = 0; S.dias = {}; S.serie = 0; S.ultimoDia = ""; S.semeado = true;
+    S.entregas = []; S.rituais = {};
+    idxAgora = 0;
+    salvar(); pintarTudo();
+    mostrarDesfazer("Tudo apagado.", antes);
+  }
+
   function addPasso(mid){
     var m = acharMissao(mid); if (!m) return;
     var campo = document.querySelector('input[data-novo-passo="' + mid + '"]');
     if (!campo) return;
     var t = campo.value.trim();
     if (!t) { campo.focus(); return; }
-    m.passos.push({ id:id(), texto:t, min: tamAtivo[mid] || 5, feito:false });
+    m.passos.push({ id:id(), texto:t, min: tamAtivo[mid] || 5, feito:false, dica:null });
     if (m.status === "feita"){ m.status = "hoje"; delete m.feitaEm; }
     campo.value = "";
     salvar(); pintarTudo();
@@ -838,17 +1386,29 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     if (dnv) dnv.focus();
   }
 
-  /* ====================== painel AGORA ====================== */
+  /* ====================== painel AGORA ======================
+     Prioriza por urgência de prazo primeiro (atrasado > vence > apertado >
+     hora de largar), e só depois por pique/tamanho do passo. Emergência de
+     prazo (atrasado/vence) aparece mesmo se a missão estiver em "Depois" ou
+     acima do teto de pique — perder um prazo é pior que forçar um pouco. */
   function candidatos(respeitarPique){
     var teto = TETO_PIQUE[S.pique];
     var fora = [];
     S.missoes.forEach(function(m){
-      if (m.status !== "hoje") return;
+      var est = estadoPrazo(m);
+      var emergencia = est === "atrasado" || est === "vence";
+      if (m.status !== "hoje" && !emergencia) return;
       m.passos.forEach(function(p){
         if (p.feito) return;
-        if (respeitarPique && p.min > teto) return;
-        fora.push({ m:m, p:p });
+        if (respeitarPique && !emergencia && p.min > teto) return;
+        fora.push({ m:m, p:p, est:est });
       });
+    });
+    fora.sort(function(a,b){
+      var pa = PESO_ESTADO[a.est] != null ? PESO_ESTADO[a.est] : 5;
+      var pb = PESO_ESTADO[b.est] != null ? PESO_ESTADO[b.est] : 5;
+      if (pa !== pb) return pa - pb;
+      return a.p.min - b.p.min;
     });
     return fora;
   }
@@ -862,6 +1422,8 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       apertado = lista.length > 0;
     }
 
+    el.style.borderColor = "";
+
     if (!lista.length){
       var temMissao = S.missoes.some(function(m){ return m.status === "hoje"; });
       var fezHoje = (S.dias[hojeISO()] || 0) > 0;
@@ -873,22 +1435,35 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
         '<p class="vazio">' +
           (temMissao
             ? "Quebre uma missão em passos pequenos ali do lado. <strong>Se um passo dá preguiça só de ler, ele ainda está grande demais.</strong>"
-            : "Crie uma missão ali do lado. O primeiro passo dela pode ser ridiculamente pequeno — tipo <strong>abrir o arquivo</strong>.") +
+            : "Crie uma missão ali do lado, ou use uma receita pronta. O primeiro passo pode ser ridiculamente pequeno — tipo <strong>abrir o arquivo</strong>.") +
         "</p>";
       return;
     }
 
     if (idxAgora >= lista.length) idxAgora = 0;
     var alvo = lista[idxAgora];
-    var m = alvo.m, p = alvo.p;
+    var m = alvo.m, p = alvo.p, est = alvo.est;
+    var urgente = est === "atrasado" || est === "vence";
+
+    if (urgente) el.style.borderColor = "var(--coral)";
+
+    var eyebrow = urgente
+      ? (est === "atrasado" ? "🔴 Prazo já passou — confira" : "🔴 Vence já já")
+      : (est === "largar" ? "🟣 Hora de largar este prazo" : "Comece por aqui");
+
+    var minTxt = p.min + " min" + (ROTULO_TAM[p.min] ? " · " + ROTULO_TAM[p.min] : "");
 
     el.innerHTML =
-      '<div class="agora-eyebrow"><span class="pulso"></span>Comece por aqui</div>' +
+      '<div class="agora-eyebrow"' + (urgente ? ' style="color:var(--coral)"' : '') + '>' +
+        '<span class="pulso"' + (urgente ? ' style="background:var(--coral)"' : '') + '></span>' + eyebrow +
+      '</div>' +
       '<div class="agora-de"><span class="pin">' + esc(m.emoji) + "</span>" + esc(m.titulo) + "</div>" +
       '<p class="agora-passo">' + esc(p.texto) + "</p>" +
+      (p.dica ? '<div style="margin-top:9px"><span class="dica-passo">💡 usar ' + esc(p.dica) + '</span></div>' : '') +
       '<div class="agora-linha">' +
-        '<span class="chip chip-tempo">⏱ ' + p.min + " min · " + ROTULO_TAM[p.min] + "</span>" +
-        (apertado ? '<span class="chip">só sobraram passos maiores</span>' : "") +
+        '<span class="chip chip-tempo">⏱ ' + minTxt + "</span>" +
+        (m.prazo ? '<span class="chip">prazo ' + esc(formatarDataBR(m.prazo)) + '</span>' : '') +
+        (apertado && !urgente ? '<span class="chip">só sobraram passos maiores</span>' : "") +
         '<span class="chip">' + lista.length + (lista.length === 1 ? " passo disponível" : " passos disponíveis") + "</span>" +
       "</div>" +
       '<div class="agora-acoes">' +
@@ -896,6 +1471,111 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
         '<button class="bt bt-ouro" data-marcar="' + m.id + "|" + p.id + '">⭐ Já fiz</button>' +
         (lista.length > 1 ? '<button class="bt bt-fantasma" id="trocar-passo">↻ Outro passo</button>' : "") +
       "</div>";
+  }
+
+  /* ====================== radar de prazos + largada do dia ====================== */
+  function pintarRadar(){
+    var lista = prazosAtivos();
+    document.getElementById("radar-cont").textContent = lista.length ? (lista.length + (lista.length===1?" prazo":" prazos")) : "";
+    var corpo = document.getElementById("radar-corpo");
+    if (!lista.length){
+      corpo.innerHTML = '<p class="radar-vazio">Nenhum prazo cadastrado ainda. Abra “Prazo, cliente e mais” numa missão para adicionar um — ele aparece aqui sempre, mesmo se a missão estiver guardada em “Depois”.</p>';
+      return;
+    }
+    corpo.innerHTML = '<div class="radar">' + lista.map(function(it){
+      var m = it.m, est = it.est;
+      var restam = diasEntre(paraData(hojeISO()), paraData(m.prazo));
+      var restamTxt = restam < 0 ? "venceu há " + (-restam) + (restam===-1?" dia":" dias")
+                    : restam === 0 ? "vence hoje"
+                    : restam === 1 ? "vence amanhã"
+                    : "vence em " + restam + " dias";
+      return '<div class="radar-item" style="--cor:' + corEstado(est) + '">' +
+        '<span class="re-estado">' + rotuloEstado(est) + '</span>' +
+        '<h3>' + esc(m.titulo) + '</h3>' +
+        '<div class="re-meta">' + esc(formatarDataBR(m.prazo)) + ' · ' + restamTxt +
+          (m.cliente ? ' · ' + esc(m.cliente) : '') + '</div>' +
+        (m.prazoConferido ? '' : '<span class="re-nao-conf">⚠ não conferido no PJe</span>') +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function patchRadarChip(mid){
+    var m = acharMissao(mid);
+    var est = m ? estadoPrazo(m) : null;
+    var el = document.getElementById("radar-chip-" + mid);
+    if (!el || !est){
+      // primeira vez que esta missão ganha (ou perde) prazo: o chip ainda não existe no DOM.
+      // troca segura pq dispara só em "change" (o campo já perdeu o foco, nada se perde).
+      pintarMissoes();
+      return;
+    }
+    el.textContent = rotuloEstado(est);
+    el.style.color = corEstado(est);
+  }
+
+  function pintarLargada(){
+    var el = document.getElementById("largada");
+    var hoje = hojeISO();
+    if (S.rituais[hoje] && S.rituais[hoje].largada){ el.hidden = true; return; }
+
+    var prazos = prazosAtivos();
+    var emergencia = prazos.filter(function(p){ return p.est === "atrasado" || p.est === "vence"; });
+    var atencao = prazos.filter(function(p){ return p.est === "apertado" || p.est === "largar"; });
+    var hojeMissoes = S.missoes.filter(function(m){ return m.status === "hoje"; });
+
+    el.classList.toggle("critico", emergencia.length > 0);
+    document.getElementById("largada-titulo").textContent = emergencia.length ? "Antes de tudo:" : "Bom dia.";
+
+    var texto, lista;
+    if (emergencia.length){
+      texto = emergencia.length === 1 ? "Isto está vencendo — comece por aqui:" : "Estes prazos estão vencendo — comece por eles:";
+      lista = emergencia.map(function(p){ return esc(p.m.titulo) + " — " + esc(formatarDataBR(p.m.prazo)); });
+    } else if (atencao.length){
+      texto = "Sem vencimento imediato, mas é hora de largar:";
+      lista = atencao.map(function(p){ return esc(p.m.titulo) + " (prazo " + esc(formatarDataBR(p.m.prazo)) + ")"; });
+    } else {
+      texto = "Sem prazos apertando hoje. No radar de hoje:";
+      lista = hojeMissoes.slice(0,3).map(function(m){ return esc(m.titulo); });
+    }
+    document.getElementById("largada-texto").textContent = texto;
+    document.getElementById("largada-lista").innerHTML = lista.length
+      ? lista.map(function(t){ return "<li>" + t + "</li>"; }).join("")
+      : "<li>Nenhuma missão em “Hoje” ainda — crie uma ali do lado.</li>";
+    el.hidden = false;
+  }
+
+  /* ====================== fechamento do mês ====================== */
+  function pintarFechamento(){
+    var agora = new Date();
+    var mesAtual = agora.getFullYear() + "-" + String(agora.getMonth()+1).padStart(2,"0");
+    var doMes = S.entregas.filter(function(en){
+      var d = new Date(en.data);
+      var chave = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+      return chave === mesAtual;
+    });
+    document.getElementById("fechamento-cont").textContent = doMes.length ? (doMes.length + " entregue" + (doMes.length===1?"":"s")) : "";
+
+    var corpo = document.getElementById("fechamento-corpo");
+    if (!doMes.length){
+      corpo.innerHTML = '<p class="vazio" style="padding:2px 16px 14px">Nenhuma entrega registrada este mês ainda. Toda missão marcada “registrar entrega” cai aqui sozinha quando você a conclui.</p>';
+      return;
+    }
+    var porCliente = {};
+    doMes.forEach(function(en){
+      var chave = en.cliente || "Sem cliente definido";
+      (porCliente[chave] = porCliente[chave] || []).push(en);
+    });
+    var html = "";
+    Object.keys(porCliente).sort().forEach(function(cli){
+      var itens = porCliente[cli].slice().sort(function(a,b){ return a.data - b.data; });
+      html += '<div class="fechamento-grupo"><h4><span>' + esc(cli) + '</span><span>' + itens.length + '</span></h4><ul>' +
+        itens.map(function(en){
+          var d = new Date(en.data);
+          var dt = String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0");
+          return '<li><span>' + esc(en.titulo) + '</span><span class="fd-data">' + dt + '</span></li>';
+        }).join("") + '</ul></div>';
+    });
+    corpo.innerHTML = html;
   }
 
   /* ====================== pintura geral ====================== */
@@ -925,7 +1605,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       btns[i].setAttribute("aria-pressed", btns[i].dataset.pique === S.pique ? "true" : "false");
     }
     document.getElementById("pique-nota").textContent =
-      S.pique === "baixo" ? "Mostrando só passos de até 5 min. Dia ruim também rende." :
+      S.pique === "baixo" ? "Mostrando só passos de até 5 min (prazo vencendo aparece mesmo assim). Dia ruim também rende." :
       S.pique === "medio" ? "Mostrando passos de até 15 min." :
                             "Mostrando todos os passos, até os de 25 min.";
   }
@@ -972,12 +1652,14 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     var pct = total ? Math.round(ok/total*100) : 0;
     var pronta = total > 0 && ok === total;
     var tam = tamAtivo[m.id] || 5;
+    var est = estadoPrazo(m);
 
     var linhas = m.passos.map(function(p){
       return '<li class="passo' + (p.feito ? " feito" : "") + '">' +
         '<button class="caixa" data-marcar="' + m.id + "|" + p.id + '" aria-pressed="' + (p.feito?"true":"false") +
           '" aria-label="' + (p.feito ? "Desmarcar" : "Concluir") + ": " + esc(p.texto) + '">✓</button>' +
         '<span class="passo-txt">' + esc(p.texto) + "</span>" +
+        (!p.feito && p.dica ? '<span class="dica-passo">💡 ' + esc(p.dica) + '</span>' : '') +
         (p.feito
           ? '<span class="estrela-ganha"' + (estrelaNova === p.id ? ' data-novo="1"' : "") + ">⭐</span>"
           : '<span class="min">' + p.min + "m</span>") +
@@ -989,16 +1671,40 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       ? '<p class="quebra-aviso">Essa missão ainda é um bloco só — e bloco a gente empurra. <strong>Quebre em 3 ou 4 passos</strong>, começando por um bem bobo.</p>'
       : "";
 
+    var tags = '<div class="m-tags">' +
+      (m.frente ? '<span class="tag-frente ' + m.frente + '">' + (m.frente === "escritorio" ? "Escritório" : "Calculista") + '</span>' : '') +
+      (est ? '<span class="m-radar-chip" id="radar-chip-' + m.id + '" style="color:' + corEstado(est) + '">' + rotuloEstado(est) + '</span>' : '') +
+      (m.exemplo ? '<span class="chip chip-ex">exemplo</span>' : "") +
+      (pronta ? '<span class="chip" style="background:var(--ouro-suave);border-color:var(--ouro-viva);color:var(--ouro)">🏆 completa</span>' : "") +
+    '</div>';
+
+    var detalhesAbertos = (m.frente || m.prazo) ? " open" : "";
+    var detalhes =
+      '<details class="m-detalhes"' + detalhesAbertos + '>' +
+        '<summary>Prazo, cliente e mais</summary>' +
+        '<div class="m-detalhes-corpo">' +
+          '<div class="m-linha-campo">' +
+            '<label>Cliente / processo<input class="campo campo-cliente" data-cliente="' + m.id + '" value="' + esc(m.cliente||"") + '" placeholder="Ex.: LB — Leme Bevandick" maxlength="80"></label>' +
+          '</div>' +
+          '<div class="m-linha-campo">' +
+            '<label>Prazo<input type="date" class="campo campo-data" data-prazo="' + m.id + '" value="' + (m.prazo||"") + '"></label>' +
+            '<label>Largar quantos dias antes<input type="number" class="campo campo-num" data-dias-antes="' + m.id + '" value="' + (m.diasAntes==null?3:m.diasAntes) + '" min="0" max="60"></label>' +
+            '<label class="chk"><input type="checkbox" data-conferido="' + m.id + '"' + (m.prazoConferido ? " checked" : "") + '> conferido no PJe</label>' +
+          '</div>' +
+          '<div class="m-linha-campo">' +
+            '<label class="chk"><input type="checkbox" data-registra="' + m.id + '"' + (m.registraEntrega ? " checked" : "") + '> concluir isto registra uma entrega (aparece no fechamento do mês)</label>' +
+          '</div>' +
+          (m.prazo ? '<p class="pique-nota" style="margin:0">A agenda só espelha esta data — <strong>a fonte oficial é o seu controle no PJe</strong>. Confira lá antes de confiar aqui.</p>' : '') +
+        '</div>' +
+      '</details>';
+
     return '<article class="missao' + (pronta ? " pronta" : "") + '" style="--cor:' + CORES[m.cor % CORES.length] + '">' +
       '<div class="m-cabeca">' +
         '<button class="m-emoji" data-cor="' + m.id + '" title="Trocar a cor da missão">' + esc(m.emoji) + "</button>" +
         '<div class="m-titulo">' +
           "<h3>" + esc(m.titulo) + "</h3>" +
-          '<div class="m-meta">' +
-            "<span>" + ok + " de " + total + " passos</span>" +
-            (m.exemplo ? '<span class="chip chip-ex">exemplo</span>' : "") +
-            (pronta ? '<span class="chip" style="background:var(--ouro-suave);border-color:var(--ouro-viva);color:var(--ouro)">🏆 completa</span>' : "") +
-          "</div>" +
+          '<div class="m-meta"><span>' + ok + " de " + total + " passos</span></div>" +
+          tags +
         "</div>" +
         '<div class="anel" style="--p:' + pct + '" title="' + pct + '% concluída"><span>' + pct + "</span></div>" +
         '<div class="m-ferramentas">' +
@@ -1020,6 +1726,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
         "</div>" +
         '<button class="bt bt-fantasma bt-mini" data-add-passo="' + m.id + '">+ Passo</button>' +
       "</div>" +
+      detalhes +
     "</article>";
   }
 
@@ -1030,13 +1737,13 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     var ativas = hoje.filter(function(m){ return m.status === "hoje"; }).length;
     document.getElementById("aviso-tres").innerHTML = ativas > 3
       ? '<div class="aviso-tres"><span aria-hidden="true">🧠</span><div><strong>' + ativas +
-        " missões abertas hoje.</strong> Mais de três costuma virar zero — guarde alguma em “Depois” sem culpa; ela continua aí.</div></div>"
+        " missões abertas hoje.</strong> Mais de três costuma virar zero — guarde alguma em “Depois” sem culpa; ela continua aí, e prazo dela continua no radar.</div></div>"
       : "";
 
     var alvo = document.getElementById("missoes");
     if (!hoje.length){
       alvo.innerHTML = '<article class="painel" style="padding:22px 18px"><p class="vazio" style="margin:0">' +
-        "Nenhuma missão por aqui. Escreva uma acima — <strong>vale até “responder aquela mensagem”</strong>.</p></article>";
+        "Nenhuma missão por aqui. Escreva uma acima, ou use uma <strong>receita pronta</strong> — vale até “responder aquela mensagem”.</p></article>";
     } else {
       alvo.innerHTML = hoje.map(cartaoMissao).join("");
     }
@@ -1044,8 +1751,10 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     document.getElementById("gaveta-cont").textContent = depois.length ? depois.length : "";
     document.getElementById("gaveta-corpo").innerHTML = depois.length
       ? depois.map(function(m){
+          var est = estadoPrazo(m);
           return '<div class="item-depois"><span aria-hidden="true">' + esc(m.emoji) + "</span>" +
             '<span class="nome">' + esc(m.titulo) + "</span>" +
+            (est ? '<span class="m-radar-chip" style="color:' + corEstado(est) + '">' + rotuloEstado(est) + '</span>' : '') +
             '<span class="chip">' + m.passos.length + "p</span>" +
             '<button class="bt bt-fantasma bt-mini" data-hoje="' + m.id + '">Trazer pra hoje</button>' +
             '<button class="mini" data-del-missao="' + m.id + '" aria-label="Apagar missão">✕</button></div>';
@@ -1063,7 +1772,79 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   }
 
   function pintarTudo(){
-    pintarHud(); pintarAgora(); pintarPique(); pintarColheita(); pintarMissoes(); pintarInbox();
+    pintarHud(); pintarRadar(); pintarLargada(); pintarAgora(); pintarPique();
+    pintarColheita(); pintarFechamento(); pintarMissoes(); pintarInbox();
+    atualizarStatusSalvamento();
+  }
+
+  /* ====================== receitas (menu) ====================== */
+  function montarReceitaMenu(){
+    var porFrente = {};
+    RECEITAS.forEach(function(r){ (porFrente[r.frente] = porFrente[r.frente] || []).push(r); });
+    var nomes = { escritorio:"Escritório — Lima Requena", calculista:"Calculista — LB" };
+    var ordem = ["escritorio","calculista"];
+    var html = "";
+    ordem.forEach(function(f){
+      if (!porFrente[f]) return;
+      html += '<div class="receita-grupo">' + nomes[f] + '</div>';
+      porFrente[f].forEach(function(r){
+        var totalMin = r.passos.reduce(function(s,p){ return s+p.min; }, 0);
+        html += '<button type="button" class="receita-item" data-usar-receita="' + r.id + '">' +
+          '<span class="re-emoji">' + r.emoji + '</span>' +
+          '<span class="re-txt"><strong>' + esc(r.titulo) + '</strong><span>' + r.passos.length + ' passos · ~' + totalMin + ' min · largar ' + r.diasAntes + (r.diasAntes===1?' dia':' dias') + ' antes do prazo</span></span>' +
+        '</button>';
+      });
+    });
+    document.getElementById("receita-menu").innerHTML = html;
+  }
+
+  /* ====================== backup e restauração ====================== */
+  function dadosExportaveis(){
+    return {
+      v:2, exportadoEm:new Date().toISOString(),
+      missoes:S.missoes, inbox:S.inbox, xp:S.xp, dias:S.dias, serie:S.serie,
+      ultimoDia:S.ultimoDia, pique:S.pique, som:S.som, semeado:S.semeado,
+      entregas:S.entregas, rituais:S.rituais, rev:S.rev
+    };
+  }
+  function abrirBackup(){
+    document.getElementById("backup-saida").value = JSON.stringify(dadosExportaveis(), null, 2);
+    document.getElementById("backup-copiado").textContent = "";
+    document.getElementById("backup-entrada").value = "";
+    document.getElementById("backup-erro").textContent = "";
+    document.getElementById("backup").hidden = false;
+  }
+  function copiarBackup(){
+    var texto = document.getElementById("backup-saida").value;
+    var avisoEl = document.getElementById("backup-copiado");
+    function ok(){ avisoEl.textContent = "Copiado ✓"; setTimeout(function(){ avisoEl.textContent=""; }, 3000); }
+    function falhou(){
+      var ta = document.getElementById("backup-saida");
+      ta.focus(); ta.select();
+      avisoEl.textContent = "Não copiou sozinho — selecionei o texto, use Ctrl/Cmd+C.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(ok).catch(falhou);
+    } else { falhou(); }
+  }
+  function importarBackup(){
+    var erroEl = document.getElementById("backup-erro");
+    erroEl.textContent = "";
+    var bruto = document.getElementById("backup-entrada").value.trim();
+    if (!bruto){ erroEl.textContent = "Cole um backup primeiro."; return; }
+    var dados;
+    try { dados = JSON.parse(bruto); } catch(e){ erroEl.textContent = "Isso não é um backup válido (JSON inválido)."; return; }
+    if (!dados || typeof dados !== "object" || !Array.isArray(dados.missoes)){
+      erroEl.textContent = "Isso não parece um backup desta agenda.";
+      return;
+    }
+    var antes = clonarEstado();
+    adotar(dados);
+    S.rev = (S.rev || 0) + 1;
+    idxAgora = 0;
+    salvar(); pintarTudo();
+    document.getElementById("backup").hidden = true;
+    mostrarDesfazer("Backup restaurado — isto trocou seus dados atuais.", antes);
   }
 
   /* ====================== modo foco ====================== */
@@ -1077,7 +1858,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     foco.total = p.min * 60; foco.resta = foco.total; foco.pausado = false;
     document.getElementById("foco-de").textContent = m.emoji + "  " + m.titulo;
     document.getElementById("foco-passo").textContent = p.texto;
-    document.getElementById("foco-msg").textContent = "Só esse passo. Nada mais.";
+    document.getElementById("foco-msg").textContent = p.dica ? ("💡 usar " + p.dica) : "Só esse passo. Nada mais.";
     document.getElementById("foco-pausa").textContent = "Pausar";
     document.getElementById("foco").hidden = false;
     pintarRelogio();
@@ -1110,6 +1891,16 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   }
 
   /* ====================== eventos ====================== */
+  // fecha o menu de receitas ao clicar fora dele (captura, não interfere no resto)
+  document.addEventListener("click", function(ev){
+    var menu = document.getElementById("receita-menu");
+    if (!menu || menu.hidden) return;
+    if (ev.target.closest(".receita-pop")) return;
+    menu.hidden = true;
+    var abrirBtn = document.getElementById("receita-abrir");
+    if (abrirBtn) abrirBtn.setAttribute("aria-expanded","false");
+  }, true);
+
   document.addEventListener("click", function(ev){
     var t = ev.target.closest("button");
     if (!t) return;
@@ -1132,9 +1923,16 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     if (d.addPasso){ addPasso(d.addPasso); return; }
     if (d.tam){
       var pt = d.tam.split("|");
-      tamAtivo[pt[0]] = Number(pt[1]);
-      pintarMissoes();
-      var cmp = document.querySelector('input[data-novo-passo="' + pt[0] + '"]');
+      var midT = pt[0], novoTam = Number(pt[1]);
+      tamAtivo[midT] = novoTam;
+      var grupo = t.closest(".tamanhos");
+      if (grupo){
+        var btns = grupo.querySelectorAll("button");
+        for (var iT=0; iT<btns.length; iT++){
+          btns[iT].setAttribute("aria-pressed", btns[iT] === t ? "true" : "false");
+        }
+      }
+      var cmp = document.querySelector('input[data-novo-passo="' + midT + '"]');
       if (cmp) cmp.focus();
       return;
     }
@@ -1174,12 +1972,12 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       if (mh){ mh.status = "hoje"; idxAgora = 0; salvar(); pintarTudo(); }
       return;
     }
-    if (d.delMissao){
-      var mx = acharMissao(d.delMissao);
-      if (mx && (mx.passos.length === 0 || window.confirm("Apagar “" + mx.titulo + "” e seus passos?"))){
-        S.missoes = S.missoes.filter(function(m){ return m.id !== mx.id; });
-        idxAgora = 0; salvar(); pintarTudo();
-      }
+    if (d.delMissao){ apagarMissao(d.delMissao); return; }
+    if (d.usarReceita){
+      criarDeReceita(d.usarReceita);
+      var menuR = document.getElementById("receita-menu");
+      menuR.hidden = true;
+      document.getElementById("receita-abrir").setAttribute("aria-expanded","false");
       return;
     }
     if (d.virar){
@@ -1187,7 +1985,9 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       S.inbox.forEach(function(x){ if (x.id === d.virar) it = x; });
       if (it){
         S.missoes.unshift({ id:id(), titulo:it.texto, emoji:EMOJIS[S.missoes.length % EMOJIS.length],
-          cor:S.missoes.length % CORES.length, status:"hoje", criadaEm:Date.now(), passos:[] });
+          cor:S.missoes.length % CORES.length, status:"hoje", criadaEm:Date.now(),
+          frente:null, cliente:"", processo:"", prazo:null, prazoConferido:false, diasAntes:3, registraEntrega:false, receita:null,
+          passos:[] });
         S.inbox = S.inbox.filter(function(x){ return x.id !== d.virar; });
         salvar(); pintarTudo();
       }
@@ -1210,6 +2010,13 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     }
 
     if (t.id === "nova-add"){ novaMissao(); return; }
+    if (t.id === "receita-abrir"){
+      var menu2 = document.getElementById("receita-menu");
+      var vaiAbrir = menu2.hidden;
+      menu2.hidden = !vaiAbrir;
+      t.setAttribute("aria-expanded", vaiAbrir ? "true" : "false");
+      return;
+    }
     if (t.id === "captura-add"){
       var ci = document.getElementById("captura-txt");
       var tx = ci.value.trim();
@@ -1222,11 +2029,18 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
       if (S.som) som("passo");
       return;
     }
-    if (t.id === "limpar-tudo"){
-      if (window.confirm("Isso apaga todas as missões, passos e estrelas. Tem certeza?")){
-        S.missoes = []; S.inbox = []; S.xp = 0; S.dias = {}; S.serie = 0; S.ultimoDia = ""; S.semeado = true;
-        salvar(); pintarTudo();
-      }
+    if (t.id === "limpar-tudo"){ limparTudo(); return; }
+    if (t.id === "abrir-backup"){ abrirBackup(); return; }
+    if (t.id === "backup-fechar"){ document.getElementById("backup").hidden = true; return; }
+    if (t.id === "backup-copiar"){ copiarBackup(); return; }
+    if (t.id === "backup-importar"){ importarBackup(); return; }
+    if (t.id === "desfazer-btn"){ executarDesfazer(); return; }
+    if (t.id === "largada-ok"){
+      var hj = hojeISO();
+      if (!S.rituais[hj]) S.rituais[hj] = {};
+      S.rituais[hj].largada = true;
+      salvar();
+      document.getElementById("largada").hidden = true;
       return;
     }
 
@@ -1255,8 +2069,62 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     }
   });
 
+  // campos de texto dentro do cartão da missão: só grava, nunca repinta a lista
+  // (repintar aqui foi o bug que apagava o que a pessoa tinha acabado de digitar)
+  document.addEventListener("input", function(ev){
+    var t = ev.target;
+    if (t.matches && t.matches("[data-cliente]")){
+      var m = acharMissao(t.dataset.cliente);
+      if (m){ m.cliente = t.value; salvar(); }
+      return;
+    }
+  });
+
+  // campos de data/número/checkbox: só disparam no "change" (ao sair do campo),
+  // então uma repintura eventual nunca acontece no meio de uma digitação
+  document.addEventListener("change", function(ev){
+    var t = ev.target;
+    if (t.matches && t.matches("[data-prazo]")){
+      var m = acharMissao(t.dataset.prazo);
+      if (m){
+        m.prazo = t.value || null;
+        salvar();
+        patchRadarChip(m.id);
+        pintarRadar(); pintarLargada(); pintarAgora();
+      }
+      return;
+    }
+    if (t.matches && t.matches("[data-dias-antes]")){
+      var m2 = acharMissao(t.dataset.diasAntes);
+      if (m2){
+        var v = parseInt(t.value, 10);
+        m2.diasAntes = isNaN(v) ? 3 : Math.max(0, Math.min(60, v));
+        t.value = m2.diasAntes;
+        salvar();
+        patchRadarChip(m2.id);
+        pintarRadar(); pintarLargada(); pintarAgora();
+      }
+      return;
+    }
+    if (t.matches && t.matches("[data-conferido]")){
+      var m3 = acharMissao(t.dataset.conferido);
+      if (m3){ m3.prazoConferido = t.checked; salvar(); pintarRadar(); }
+      return;
+    }
+    if (t.matches && t.matches("[data-registra]")){
+      var m4 = acharMissao(t.dataset.registra);
+      if (m4){ m4.registraEntrega = t.checked; salvar(); }
+      return;
+    }
+  });
+
   document.addEventListener("keydown", function(ev){
-    if (ev.key === "Escape" && !document.getElementById("foco").hidden){ fecharFoco(); return; }
+    if (ev.key === "Escape"){
+      if (!document.getElementById("foco").hidden){ fecharFoco(); return; }
+      if (!document.getElementById("backup").hidden){ document.getElementById("backup").hidden = true; return; }
+      var menuEsc = document.getElementById("receita-menu");
+      if (menuEsc && !menuEsc.hidden){ menuEsc.hidden = true; document.getElementById("receita-abrir").setAttribute("aria-expanded","false"); return; }
+    }
     if (ev.key !== "Enter") return;
     var a = document.activeElement;
     if (!a) return;
@@ -1266,6 +2134,8 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   });
 
   /* ====================== arranque ====================== */
+  testarLocalStorage();
+  montarReceitaMenu();
   document.getElementById("nova-emojis").innerHTML = EMOJIS.map(function(e, i){
     return '<button data-emoji="' + e + '" aria-pressed="' + (i===0?"true":"false") + '" aria-label="Ícone ' + e + '">' + e + "</button>";
   }).join("");
